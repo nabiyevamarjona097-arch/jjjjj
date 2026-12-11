@@ -1,0 +1,2999 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mars AI LMS — Admin, Teacher, Student va Parent Platformasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 9999px; }
+    .pulse-dot { animation: pulseDot 1.8s infinite; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.25); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[100] space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- AUTH SCREEN -->
+  <section id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-indigo-950 to-indigo-700">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl overflow-hidden grid md:grid-cols-2">
+      <!-- Left Info -->
+      <div class="bg-gradient-to-br from-indigo-600 to-violet-700 text-white p-8 flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide">
+            <span>🚀</span> MARS AI TA'LIM PLATFORMASI
+          </div>
+          <h1 class="text-3xl font-black mt-5 leading-tight">Admin, Teacher, Student va Parent yagona tizimda</h1>
+          <p class="text-indigo-100 mt-3 text-sm leading-relaxed">
+            Oylik 60 ta dars rejasi, 50+ mavzular, kunlik baho va davomat, feedback tizimi, ota-onalar nazorati va jonli muloqot.
+          </p>
+        </div>
+
+        <div class="mt-8 space-y-3">
+          <p class="text-xs uppercase tracking-wider text-indigo-200 font-bold">Tezkor demo kirish (rolni sinab ko‘rish):</p>
+          <div class="grid grid-cols-1 gap-2">
+            <button onclick="quickLogin('admin@mars.uz')" class="flex items-center justify-between bg-white/15 hover:bg-white/25 transition px-4 py-2.5 rounded-xl text-left text-sm">
+              <span>🛡️ <b>Admin</b> (Kurs, Parents & Feedback)</span>
+              <span class="text-xs bg-white/20 px-2 py-0.5 rounded-lg">Kirish →</span>
+            </button>
+            <button onclick="quickLogin('teacher@mars.uz')" class="flex items-center justify-between bg-white/15 hover:bg-white/25 transition px-4 py-2.5 rounded-xl text-left text-sm">
+              <span>👨‍🏫 <b>Teacher</b> (Mavzu, baho, muloqot)</span>
+              <span class="text-xs bg-white/20 px-2 py-0.5 rounded-lg">Kirish →</span>
+            </button>
+            <button onclick="quickLogin('ali@mars.uz')" class="flex items-center justify-between bg-white/15 hover:bg-white/25 transition px-4 py-2.5 rounded-xl text-left text-sm">
+              <span>🎓 <b>Student</b> (Aktiv dars, reyting, feedback)</span>
+              <span class="text-xs bg-white/20 px-2 py-0.5 rounded-lg">Kirish →</span>
+            </button>
+            <button onclick="quickLogin('parent@mars.uz')" class="flex items-center justify-between bg-white/15 hover:bg-white/25 transition px-4 py-2.5 rounded-xl text-left text-sm">
+              <span>👨‍👩‍👧 <b>Parent (Ota-ona)</b> (Nazorat & Muloqot)</span>
+              <span class="text-xs bg-white/20 px-2 py-0.5 rounded-lg">Kirish →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Auth Form -->
+      <div class="p-8 flex flex-col justify-center">
+        <div class="flex bg-slate-100 rounded-xl p-1 mb-6">
+          <button id="tabLogin" onclick="switchAuthMode('login')" class="w-1/2 py-2.5 rounded-lg bg-indigo-600 text-white font-bold text-sm transition">Kirish</button>
+          <button id="tabRegister" onclick="switchAuthMode('register')" class="w-1/2 py-2.5 rounded-lg text-slate-600 font-bold text-sm transition">Ro‘yxatdan o‘tish</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <h2 class="text-2xl font-black text-slate-900">Tizimga kirish</h2>
+            <p class="text-xs text-slate-500 mt-1">Email va parolni kiriting yoki chap tomondagi demo tugmalardan foydalaning.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Email</label>
+            <input id="loginEmail" type="email" required placeholder="masalan: admin@mars.uz" class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Parol</label>
+            <input id="loginPassword" type="password" required placeholder="••••••" class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <p id="loginError" class="text-xs text-rose-600 font-semibold"></p>
+          <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-bold text-sm shadow-lg shadow-indigo-200 transition">KIRISH</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="hidden space-y-4">
+          <div>
+            <h2 class="text-2xl font-black text-slate-900">Yangi akkaunt</h2>
+            <p class="text-xs text-slate-500 mt-1">O‘z rolingizni tanlab ro‘yxatdan o‘ting.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Ism va familiya</label>
+            <input id="regName" type="text" required placeholder="Ism Familiya" class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Email</label>
+            <input id="regEmail" type="email" required placeholder="email@mars.uz" class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Rol</label>
+              <select id="regRole" class="w-full px-3 py-3 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Parol</label>
+              <input id="regPassword" type="password" minlength="4" required placeholder="Kamida 4 belgi" class="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+          <p id="regError" class="text-xs text-rose-600 font-semibold"></p>
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-sm shadow-lg shadow-emerald-200 transition">AKKAUNT YARATISH</button>
+        </form>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+          <span>Demo parol: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">123456</code></span>
+          <button onclick="resetDemoData()" class="text-indigo-500 hover:underline font-medium">Ma'lumotlarni tiklash</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <section id="appScreen" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl font-black shadow-sm">M</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-black text-slate-900 text-lg leading-none">Mars AI LMS</h1>
+              <span id="roleBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5" id="headerSubtitle"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Quick role switcher for demo convenience -->
+          <div class="hidden lg:flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs">
+            <span class="px-2 text-slate-400 font-semibold">Tez o‘tish:</span>
+            <button onclick="quickLogin('admin@mars.uz')" class="px-2.5 py-1.5 rounded-lg hover:bg-white font-semibold transition">Admin</button>
+            <button onclick="quickLogin('teacher@mars.uz')" class="px-2.5 py-1.5 rounded-lg hover:bg-white font-semibold transition">Teacher</button>
+            <button onclick="quickLogin('ali@mars.uz')" class="px-2.5 py-1.5 rounded-lg hover:bg-white font-semibold transition">Student</button>
+            <button onclick="quickLogin('parent@mars.uz')" class="px-2.5 py-1.5 rounded-lg hover:bg-white font-semibold transition">Parent</button>
+          </div>
+
+          <div class="text-right hidden sm:block">
+            <p id="currentUserName" class="text-sm font-bold text-slate-800"></p>
+            <p id="currentUserEmail" class="text-xs text-slate-400"></p>
+          </div>
+
+          <button onclick="logout()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 px-3.5 py-2 rounded-xl text-xs font-bold transition">Chiqish</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dynamic Role Workspace -->
+    <main id="mainContent" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6"></main>
+  </section>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div id="modalBox" class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 fade-in"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STORAGE & INITIAL DEMO DATA
+    // =========================================================================
+    const STORAGE_KEY = 'mars_ai_lms_v1';
+    let currentUser = null;
+    let selectedCourseId = null;
+    let selectedChildId = null;
+    let selectedChatPartnerId = null;
+    let adminTab = 'courses';
+    let teacherTab = 'topics';
+    let studentTab = 'active';
+    let parentTab = 'rating';
+    let topicFilter = 'all';
+    let topicSearch = '';
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+    }
+
+    function formatDateUz(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso + (iso.length === 10 ? 'T00:00:00' : ''));
+      if (isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('uz-UZ', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function daysBetween(startIso, endIso) {
+      const s = new Date(startIso + 'T00:00:00');
+      const e = new Date(endIso + 'T00:00:00');
+      return Math.max(1, Math.round((e - s) / (1000 * 60 * 60 * 24)));
+    }
+
+    function getCourseTimeStats(course) {
+      const now = new Date();
+      const todayIso = now.toISOString().slice(0, 10);
+      const start = new Date(course.startDate + 'T00:00:00');
+      const end = new Date(course.endDate + 'T23:59:59');
+      const totalDays = daysBetween(course.startDate, course.endDate);
+      const elapsedDays = Math.max(0, Math.min(totalDays, Math.floor((now - start) / (1000 * 60 * 60 * 24))));
+      const remainingDays = Math.max(0, Math.ceil((end - now) / (1000 * 60 * 60 * 24)));
+      const percent = Math.min(100, Math.max(0, Math.round((elapsedDays / totalDays) * 100)));
+
+      let statusLabel = 'Jarayonda';
+      let statusClass = 'bg-emerald-100 text-emerald-700';
+      if (todayIso < course.startDate) {
+        statusLabel = 'Tez orada boshlanadi';
+        statusClass = 'bg-amber-100 text-amber-700';
+      } else if (todayIso > course.endDate) {
+        statusLabel = 'Tugagan';
+        statusClass = 'bg-slate-200 text-slate-600';
+      }
+      return { totalDays, elapsedDays, remainingDays, percent, statusLabel, statusClass };
+    }
+
+    function buildSampleTopics(count = 12) {
+      const titles = [
+        "Kirish va dasturlash asoslari",
+        "O‘zgaruvchilar va ma'lumot turlari",
+        "Shart operatorlari (if / else)",
+        "Sikllar (for / while) bilan ishlash",
+        "Funksiyalar va modullar",
+        "Massivlar va obyektlar",
+        "DOM bilan ishlash asoslari",
+        "Hodisalar (Events) va formalar",
+        "LocalStorage va ma'lumot saqlash",
+        "Asinxron dasturlash va API",
+        "AI vositalari va Prompt Engineering",
+        "Amaliy mini-loyiha himoyasi"
+      ];
+      const list = [];
+      for (let i = 1; i <= count; i++) {
+        list.push({
+          id: uid('top'),
+          lessonNumber: i,
+          title: titles[i - 1] || `Mavzu #${i}: Amaliy mashg‘ulot`,
+          description: `${i}-dars mavzusi bo‘yicha nazariy tushunchalar, kod namunalari va amaliy topshiriqlar.`,
+          homework: `${i}-dars uyga vazifasini bajarish va GitHubga yuklash.`,
+          date: new Date(Date.now() + (i - 4) * 86400000).toISOString().slice(0, 10),
+          sentToStudents: i <= 6,
+          sentAt: i <= 6 ? new Date().toLocaleDateString('uz-UZ') : null
+        });
+      }
+      return list;
+    }
+
+    function createInitialDB() {
+      const today = new Date();
+      const start = new Date(today.getTime() - 12 * 86400000).toISOString().slice(0, 10);
+      const end = new Date(today.getTime() + 48 * 86400000).toISOString().slice(0, 10);
+      const start2 = new Date(today.getTime() + 5 * 86400000).toISOString().slice(0, 10);
+      const end2 = new Date(today.getTime() + 95 * 86400000).toISOString().slice(0, 10);
+
+      return {
+        users: [
+          { id: 'u_admin', name: 'Azizbek Admin', email: 'admin@mars.uz', password: '123456', role: 'admin', blocked: false },
+          { id: 'u_teacher1', name: 'Sardor Ustoz', email: 'teacher@mars.uz', password: '123456', role: 'teacher', blocked: false },
+          { id: 'u_teacher2', name: 'Malika Ustoz', email: 'malika@mars.uz', password: '123456', role: 'teacher', blocked: false },
+          { id: 'u_stu1', name: 'Ali Valiyev', email: 'ali@mars.uz', password: '123456', role: 'student', blocked: false },
+          { id: 'u_stu2', name: 'Madina Karimova', email: 'madina@mars.uz', password: '123456', role: 'student', blocked: false },
+          { id: 'u_stu3', name: 'Jasur Toshmatov', email: 'jasur@mars.uz', password: '123456', role: 'student', blocked: false },
+          { id: 'u_parent1', name: 'Olimjon Valiyev (Ali otasi)', email: 'parent@mars.uz', password: '123456', role: 'parent', blocked: false, childIds: ['u_stu1'], parentGroupId: 'pg_1' },
+          { id: 'u_parent2', name: 'Dilnoza Karimova (Madina onasi)', email: 'dilnoza@mars.uz', password: '123456', role: 'parent', blocked: false, childIds: ['u_stu2'], parentGroupId: 'pg_1' }
+        ],
+        parentGroups: [
+          { id: 'pg_1', name: 'Bootcamp Ota-onalar Guruhi', description: 'Mars AI & Full-Stack Bootcamp o‘quvchilarining ota-onalari nazorat guruhi', courseId: 'c_1' }
+        ],
+        feedbacks: [
+          {
+            id: 'fb_1',
+            fromUserId: 'u_admin',
+            fromRole: 'admin',
+            toUserId: 'u_teacher1',
+            toRole: 'teacher',
+            courseId: 'c_1',
+            category: 'Admin bahosi',
+            rating: 5,
+            message: 'Dars jadvali va 50+ mavzular tizimli olib borilmoqda. O‘quvchilar bilan faollik a’lo darajada.',
+            homeworkTitle: '',
+            createdAt: 'Kecha, 16:30'
+          },
+          {
+            id: 'fb_2',
+            fromUserId: 'u_admin',
+            fromRole: 'admin',
+            toUserId: 'u_stu1',
+            toRole: 'student',
+            courseId: 'c_1',
+            category: 'Admin nazorati',
+            rating: 5,
+            message: 'Ali darslarda faol qatnashyapti, oylik dars rejasidan ortda qolmayapti.',
+            homeworkTitle: '',
+            createdAt: 'Bugun, 10:15'
+          },
+          {
+            id: 'fb_3',
+            fromUserId: 'u_teacher1',
+            fromRole: 'teacher',
+            toUserId: 'u_stu1',
+            toRole: 'student',
+            courseId: 'c_1',
+            category: 'Uyga vazifa & Mashq',
+            rating: 5,
+            message: '4-dars sikllar bo‘yicha barcha mashqlarni xatosiz bajardi. Kod yozish madaniyati yaxshi!',
+            homeworkTitle: '4-dars: Sikllar (for / while) amaliy mashqlari',
+            createdAt: 'Bugun, 15:40'
+          }
+        ],
+        dailyRecords: [
+          {
+            id: 'dr_1',
+            courseId: 'c_1',
+            studentId: 'u_stu1',
+            date: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
+            lessonNumber: 4,
+            attendance: 'keldi',
+            grade: 5,
+            score: 95,
+            homeworkTitle: '4-dars: Sikllar amaliy mashqi',
+            homeworkStatus: 'bajarildi',
+            teacherFeedback: 'Mashqlar to‘liq va toza bajarilgan, darsda faol javob berdi.',
+            parentChecked: false
+          },
+          {
+            id: 'dr_2',
+            courseId: 'c_1',
+            studentId: 'u_stu1',
+            date: new Date().toISOString().slice(0, 10),
+            lessonNumber: 5,
+            attendance: 'keldi',
+            grade: 4,
+            score: 88,
+            homeworkTitle: '5-dars: Funksiyalar va modullar',
+            homeworkStatus: 'qisman',
+            teacherFeedback: 'Darsda faol, lekin 3-mashqni oxirigacha yetkazish kerak.',
+            parentChecked: false
+          },
+          {
+            id: 'dr_3',
+            courseId: 'c_1',
+            studentId: 'u_stu2',
+            date: new Date().toISOString().slice(0, 10),
+            lessonNumber: 5,
+            attendance: 'keldi',
+            grade: 5,
+            score: 98,
+            homeworkTitle: '5-dars: Funksiyalar va modullar',
+            homeworkStatus: 'bajarildi',
+            teacherFeedback: 'A’lo natija! Barcha vazifalarni birinchi bo‘lib topshirdi.',
+            parentChecked: true
+          },
+          {
+            id: 'dr_4',
+            courseId: 'c_1',
+            studentId: 'u_stu3',
+            date: new Date().toISOString().slice(0, 10),
+            lessonNumber: 5,
+            attendance: 'kelmadi',
+            grade: 2,
+            score: 30,
+            homeworkTitle: '5-dars: Funksiyalar va modullar',
+            homeworkStatus: 'bajarilmadi',
+            teacherFeedback: 'Darsga kelmadi va uyga vazifa topshirilmadi.',
+            parentChecked: false
+          }
+        ],
+        messages: [
+          {
+            id: 'msg_1',
+            courseId: 'c_1',
+            senderId: 'u_teacher1',
+            receiverId: 'u_parent1',
+            text: 'Assalomu alaykum! Ali bugungi 5-darsda yaxshi qatnashdi, 3-mashqni uyda yakunlab qo‘ysa a’lo bo‘ladi.',
+            timestamp: 'Bugun, 15:45'
+          },
+          {
+            id: 'msg_2',
+            courseId: 'c_1',
+            senderId: 'u_parent1',
+            receiverId: 'u_teacher1',
+            text: 'Va alaykum assalom ustoz! Rahmat, bugun kechqurun albatta nazorat qilaman.',
+            timestamp: 'Bugun, 15:52'
+          },
+          {
+            id: 'msg_3',
+            courseId: 'c_1',
+            senderId: 'u_teacher1',
+            receiverId: 'u_stu1',
+            text: 'Ali, 5-dars funksiyalar bo‘yicha 3-mashqni ertagacha tugatib yubor.',
+            timestamp: 'Bugun, 15:46'
+          }
+        ],
+        parentScheduleChecks: {},
+        courses: [
+          {
+            id: 'c_1',
+            title: 'Mars AI & Full-Stack Bootcamp',
+            description: 'Admin tomonidan yaratilgan intensiv kurs: oylik 60 ta dars tizimi asosida nazariya va amaliyot.',
+            teacherId: 'u_teacher1',
+            startDate: start,
+            endDate: end,
+            durationMonths: 2,
+            lessonDurationMinutes: 90,
+            monthlyLessons: 60,
+            dailyTime: '14:00 - 15:30',
+            scheduleDays: 'Har kuni (2 ta dars/kun, oylik 60 dars)',
+            activeLessonNumber: 5,
+            studentIds: ['u_stu1', 'u_stu2', 'u_stu3'],
+            topics: buildSampleTopics(12),
+            schedule: [
+              { id: 'sch_1', day: 'Dushanba', time: '14:00 - 15:30', room: 'Mars Lab #2', topicNote: 'Asosiy nazariy va amaliy dars' },
+              { id: 'sch_2', day: 'Chorshanba', time: '14:00 - 15:30', room: 'Mars Lab #2', topicNote: 'Kod yozish va mentor ko‘rigi' },
+              { id: 'sch_3', day: 'Juma', time: '14:00 - 15:30', room: 'Online Zoom / Lab', topicNote: 'Haftalik test va loyiha himoyasi' }
+            ],
+            activityLogs: {
+              u_stu1: {
+                attendedLessons: [1, 2, 3, 4],
+                completedTopics: [],
+                activePoints: 85,
+                checkIns: [
+                  { lessonNumber: 4, timestamp: 'Kecha 14:05', note: 'Amaliy topshiriqni vaqtida bajardim', type: 'Qatnashdi' }
+                ],
+                teacherNote: 'Darslarda faol qatnashmoqda'
+              },
+              u_stu2: {
+                attendedLessons: [1, 2, 3, 4, 5],
+                completedTopics: [],
+                activePoints: 95,
+                checkIns: [
+                  { lessonNumber: 5, timestamp: 'Bugun 14:02', note: 'Aktiv darsga qo‘shildim, savolim bor', type: 'Aktiv' }
+                ],
+                teacherNote: 'Eng faol o‘quvchilardan biri'
+              },
+              u_stu3: {
+                attendedLessons: [1, 3],
+                completedTopics: [],
+                activePoints: 40,
+                checkIns: [],
+                teacherNote: 'Davomatni yaxshilash kerak'
+              }
+            }
+          },
+          {
+            id: 'c_2',
+            title: 'Python & Sun’iy Intellekt',
+            description: 'Python dasturlash tili va AI modellar bilan ishlash kursi.',
+            teacherId: 'u_teacher2',
+            startDate: start2,
+            endDate: end2,
+            durationMonths: 3,
+            lessonDurationMinutes: 120,
+            monthlyLessons: 60,
+            dailyTime: '18:00 - 20:00',
+            scheduleDays: 'Se / Pa / Sha (oylik 60 ta modul)',
+            activeLessonNumber: 1,
+            studentIds: ['u_stu1'],
+            topics: buildSampleTopics(6),
+            schedule: [
+              { id: 'sch_4', day: 'Seshanba', time: '18:00 - 20:00', room: 'AI Room #1', topicNote: 'Python sintaksisi' },
+              { id: 'sch_5', day: 'Payshanba', time: '18:00 - 20:00', room: 'AI Room #1', topicNote: 'Amaliy masalalar' }
+            ],
+            activityLogs: {
+              u_stu1: { attendedLessons: [], completedTopics: [], activePoints: 10, checkIns: [], teacherNote: 'Kursga yozildi' }
+            }
+          }
+        ]
+      };
+    }
+
+    function getDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const init = createInitialDB();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+        return init;
+      }
+      const db = JSON.parse(raw);
+      // Graceful migration if older version exists in localStorage
+      let changed = false;
+      const seed = createInitialDB();
+      if (!Array.isArray(db.parentGroups)) { db.parentGroups = seed.parentGroups; changed = true; }
+      if (!Array.isArray(db.feedbacks)) { db.feedbacks = seed.feedbacks; changed = true; }
+      if (!Array.isArray(db.dailyRecords)) { db.dailyRecords = seed.dailyRecords; changed = true; }
+      if (!Array.isArray(db.messages)) { db.messages = seed.messages; changed = true; }
+      if (!db.parentScheduleChecks) { db.parentScheduleChecks = {}; changed = true; }
+      if (!db.users.some(u => u.role === 'parent')) {
+        db.users.push(...seed.users.filter(u => u.role === 'parent'));
+        changed = true;
+      }
+      db.users.forEach(u => {
+        if (typeof u.blocked !== 'boolean') { u.blocked = false; changed = true; }
+      });
+      if (changed) saveDB(db);
+      return db;
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function resetDemoData() {
+      if (!confirm('Barcha demo ma’lumotlar boshlang‘ich holatga qaytarilsinmi?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('mars_lms_session');
+      getDB();
+      showToast('Demo ma’lumotlar tiklandi!', 'success');
+      if (currentUser) logout();
+    }
+
+    // =========================================================================
+    // TOAST & MODAL HELPERS
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white',
+        warning: 'bg-amber-500 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold flex items-center justify-between gap-3 pointer-events-auto fade-in`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100">✕</button>`;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function openModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      document.getElementById('modalBox').innerHTML = '';
+    }
+
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // AUTHENTICATION
+    // =========================================================================
+    function switchAuthMode(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('tabLogin').className = isLogin
+        ? 'w-1/2 py-2.5 rounded-lg bg-indigo-600 text-white font-bold text-sm transition'
+        : 'w-1/2 py-2.5 rounded-lg text-slate-600 font-bold text-sm transition';
+      document.getElementById('tabRegister').className = !isLogin
+        ? 'w-1/2 py-2.5 rounded-lg bg-indigo-600 text-white font-bold text-sm transition'
+        : 'w-1/2 py-2.5 rounded-lg text-slate-600 font-bold text-sm transition';
+    }
+
+    function quickLogin(email) {
+      const db = getDB();
+      const user = db.users.find(u => u.email === email);
+      if (!user) return;
+      if (user.blocked) {
+        showToast('Bu akkaunt Admin tomonidan bloklangan!', 'error');
+        return;
+      }
+      loginSuccess(user);
+      showToast(`${user.name} (${user.role.toUpperCase()}) sifatida kirdingiz`, 'success');
+    }
+
+    function loginSuccess(user) {
+      currentUser = user;
+      localStorage.setItem('mars_lms_session', user.id);
+      selectedCourseId = null;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      renderHeader();
+      renderWorkspace();
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('mars_lms_session');
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const db = getDB();
+      const user = db.users.find(u => u.email.toLowerCase() === email && u.password === password);
+      if (!user) {
+        document.getElementById('loginError').textContent = 'Email yoki parol noto‘g‘ri!';
+        return;
+      }
+      if (user.blocked) {
+        document.getElementById('loginError').textContent = 'Sizning akkauntingiz Admin tomonidan bloklangan!';
+        return;
+      }
+      document.getElementById('loginError').textContent = '';
+      loginSuccess(user);
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const role = document.getElementById('regRole').value;
+      const password = document.getElementById('regPassword').value;
+      const db = getDB();
+
+      if (db.users.some(u => u.email.toLowerCase() === email)) {
+        document.getElementById('regError').textContent = 'Bu email allaqachon ro‘yxatdan o‘tgan!';
+        return;
+      }
+
+      const newUser = { id: uid('u'), name, email, password, role };
+      db.users.push(newUser);
+      saveDB(db);
+      document.getElementById('regError').textContent = '';
+      e.target.reset();
+      loginSuccess(newUser);
+      showToast('Akkaunt yaratildi va tizimga kirildi!', 'success');
+    });
+
+    function renderHeader() {
+      const roleConfig = {
+        admin: { label: 'ADMIN PANEL', cls: 'bg-violet-100 text-violet-700', sub: 'Kurslar, Parents guruhi, bloklash va Student/Teacher feedbacklar' },
+        teacher: { label: 'TEACHER PANEL', cls: 'bg-sky-100 text-sky-700', sub: 'Mavzular (50+), kunlik baho/davomat, feedback va muloqot' },
+        student: { label: 'STUDENT PANEL', cls: 'bg-emerald-100 text-emerald-700', sub: 'Aktiv dars, reyting, feedbacklar va ustoz bilan muloqot' },
+        parent: { label: 'PARENT (OTA-ONA)', cls: 'bg-amber-100 text-amber-800', sub: 'Farzand reytingi, baholari, davomat, jadval va vazifa nazorati' }
+      };
+      const cfg = roleConfig[currentUser.role] || roleConfig.student;
+      const badge = document.getElementById('roleBadge');
+      badge.textContent = cfg.label;
+      badge.className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cfg.cls}`;
+      document.getElementById('headerSubtitle').textContent = cfg.sub;
+      document.getElementById('currentUserName').textContent = currentUser.name;
+      document.getElementById('currentUserEmail').textContent = currentUser.email;
+    }
+
+    function renderWorkspace() {
+      const db = getDB();
+      const freshUser = db.users.find(u => u.id === currentUser.id);
+      if (!freshUser || freshUser.blocked) {
+        logout();
+        showToast('Akkaunt bloklangan yoki topilmadi!', 'error');
+        return;
+      }
+      currentUser = freshUser;
+      if (currentUser.role === 'admin') renderAdminWorkspace(db);
+      else if (currentUser.role === 'teacher') renderTeacherWorkspace(db);
+      else if (currentUser.role === 'parent') renderParentWorkspace(db);
+      else renderStudentWorkspace(db);
+    }
+
+    // =========================================================================
+    // SHARED HELPER: 60 MONTHLY LESSONS GRID
+    // =========================================================================
+    function render60LessonsBoard(course, allowSetActive = false) {
+      const totalSlots = Math.max(60, Number(course.monthlyLessons) || 60);
+      const topicMap = {};
+      course.topics.forEach(t => { topicMap[Number(t.lessonNumber)] = t; });
+
+      let cells = '';
+      for (let i = 1; i <= totalSlots; i++) {
+        const topic = topicMap[i];
+        const isActive = Number(course.activeLessonNumber) === i;
+        const isSent = topic && topic.sentToStudents;
+
+        let cardClass = 'border-slate-200 bg-slate-50 text-slate-500';
+        let statusTag = '<span class="text-[10px] text-slate-400">Bo‘sh</span>';
+
+        if (isActive) {
+          cardClass = 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-200';
+          statusTag = '<span class="text-[10px] font-bold text-emerald-700 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot"></span>AKTIV DARS</span>';
+        } else if (isSent) {
+          cardClass = 'border-indigo-200 bg-indigo-50/70 text-indigo-900';
+          statusTag = '<span class="text-[10px] font-bold text-indigo-600">Yuborilgan ✓</span>';
+        } else if (topic) {
+          cardClass = 'border-amber-200 bg-amber-50/60 text-amber-900';
+          statusTag = '<span class="text-[10px] font-bold text-amber-600">Tayyor</span>';
+        }
+
+        cells += `
+          <div class="border rounded-xl p-2.5 flex flex-col justify-between min-h-[78px] ${cardClass} transition">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-black">${i}-dars</span>
+              ${statusTag}
+            </div>
+            <p class="text-[11px] font-medium line-clamp-2 mt-1">${topic ? escapeHtml(topic.title) : 'Rejalashtirilgan dars'}</p>
+            ${allowSetActive ? `
+              <button onclick="setActiveLesson('${course.id}', ${i})" class="mt-1.5 text-[10px] font-bold underline text-left ${isActive ? 'text-emerald-700' : 'text-indigo-600 hover:text-indigo-800'}">
+                ${isActive ? '● Hozirgi aktiv dars' : 'Aktiv qilish'}
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-black text-slate-900 text-base">📅 Oylik darslar jadvali (${totalSlots} ta dars ko‘rinishi)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Har bir kursda ${totalSlots} ta oylik dars uyasi ko‘rinib turadi. Biriktirilgan mavzular: <b>${course.topics.length}</b> ta.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700">● Aktiv dars (#${course.activeLessonNumber || 1})</span>
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700">Yuborilgan mavzu</span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700">Yuborilmagan</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Bo‘sh dars</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-2.5 max-h-[540px] overflow-y-auto pr-1">
+            ${cells}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ADMIN WORKSPACE
+    // =========================================================================
+    function renderAdminWorkspace(db) {
+      const teachers = db.users.filter(u => u.role === 'teacher');
+      const students = db.users.filter(u => u.role === 'student');
+      const parents = db.users.filter(u => u.role === 'parent');
+      if (!selectedCourseId && db.courses.length) selectedCourseId = db.courses[0].id;
+      const activeCourse = db.courses.find(c => c.id === selectedCourseId);
+
+      const totalTopics = db.courses.reduce((s, c) => s + c.topics.length, 0);
+
+      document.getElementById('mainContent').innerHTML = `
+        <!-- Top Stats -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-semibold">Jami kurslar</p>
+            <p class="text-2xl font-black text-slate-900 mt-1">${db.courses.length} ta</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-semibold">Oylik dars rejasi (standart)</p>
+            <p class="text-2xl font-black text-indigo-600 mt-1">60 ta dars</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-semibold">Ustoz / O‘quvchi / Ota-ona</p>
+            <p class="text-2xl font-black text-slate-900 mt-1">${teachers.length} / ${students.length} / ${parents.length}</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-semibold">Mavzular / Feedbacklar</p>
+            <p class="text-2xl font-black text-emerald-600 mt-1">${totalTopics} / ${db.feedbacks.length}</p>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex flex-wrap gap-2 bg-white p-1 rounded-2xl border border-slate-200">
+            <button onclick="adminTab='courses'; renderWorkspace()" class="px-4 py-2 rounded-xl text-xs font-bold ${adminTab==='courses'?'bg-indigo-600 text-white':'text-slate-600 hover:bg-slate-50'}">📚 Kurslar va 60 dars</button>
+            <button onclick="adminTab='create'; renderWorkspace()" class="px-4 py-2 rounded-xl text-xs font-bold ${adminTab==='create'?'bg-indigo-600 text-white':'text-slate-600 hover:bg-slate-50'}">➕ Yangi kurs yaratish</button>
+            <button onclick="adminTab='parents'; renderWorkspace()" class="px-4 py-2 rounded-xl text-xs font-bold ${adminTab==='parents'?'bg-amber-600 text-white':'text-slate-600 hover:bg-slate-50'}">👨‍👩‍👧 Ota-onalar (Create Parents)</button>
+            <button onclick="adminTab='feedback'; renderWorkspace()" class="px-4 py-2 rounded-xl text-xs font-bold ${adminTab==='feedback'?'bg-emerald-600 text-white':'text-slate-600 hover:bg-slate-50'}">💬 Feedbacklar (Student & Teacher)</button>
+            <button onclick="adminTab='users'; renderWorkspace()" class="px-4 py-2 rounded-xl text-xs font-bold ${adminTab==='users'?'bg-indigo-600 text-white':'text-slate-600 hover:bg-slate-50'}">👥 Foydalanuvchilar</button>
+          </div>
+        </div>
+
+        ${adminTab === 'create' ? renderAdminCreateCourse(teachers) : ''}
+        ${adminTab === 'parents' ? renderAdminParents(db) : ''}
+        ${adminTab === 'feedback' ? renderAdminFeedbacks(db) : ''}
+        ${adminTab === 'users' ? renderAdminUsers(db) : ''}
+        ${adminTab === 'courses' ? renderAdminCoursesView(db, activeCourse, teachers) : ''}
+      `;
+
+      if (adminTab === 'create') {
+        bindAdminCourseForm();
+      }
+    }
+
+    function renderAdminCreateCourse(teachers) {
+      const today = new Date().toISOString().slice(0, 10);
+      const twoMonthsLater = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);
+
+      return `
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 max-w-3xl">
+          <h2 class="text-xl font-black text-slate-900">✨ Yangi kurs yaratish (Admin)</h2>
+          <p class="text-xs text-slate-500 mt-1">Kurs qancha vaqt davom etishi, boshlanish/tugash sanalari, dars davomiyligi va oylik 60 ta dars rejasini belgilang.</p>
+
+          <form id="adminCreateCourseForm" class="mt-6 space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kurs nomi *</label>
+                <input id="cTitle" required placeholder="Masalan: AI & Python Pro" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Biriktiriladigan Teacher *</label>
+                <select id="cTeacher" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+                  ${teachers.map(t => `<option value="${t.id}">${escapeHtml(t.name)} (${escapeHtml(t.email)})</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kurs tavsifi</label>
+              <textarea id="cDesc" rows="2" placeholder="Kurs maqsadi va yo‘nalishi haqida qisqacha..." class="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Boshlanish sanasi *</label>
+                <input id="cStart" type="date" value="${today}" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tugash sanasi *</label>
+                <input id="cEnd" type="date" value="${twoMonthsLater}" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Qancha vaqt davom etadi (oy)</label>
+                <input id="cDurationMonths" type="number" min="1" max="36" value="2" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-4 bg-indigo-50/70 p-4 rounded-2xl border border-indigo-100">
+              <div>
+                <label class="block text-xs font-bold text-indigo-900 mb-1">Oylik darslar soni *</label>
+                <input id="cMonthlyLessons" type="number" min="1" max="120" value="60" required class="w-full px-3 py-2.5 border border-indigo-200 rounded-xl text-sm font-bold text-indigo-700 bg-white outline-none focus:ring-2 focus:ring-indigo-500" />
+                <p class="text-[11px] text-indigo-600 mt-1">Standart: 60 ta dars chiqib turadi</p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-indigo-900 mb-1">1 ta dars vaqti (daqiqa)</label>
+                <input id="cLessonMinutes" type="number" min="15" max="300" value="90" required class="w-full px-3 py-2.5 border border-indigo-200 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-indigo-900 mb-1">Dars o‘tish vaqti</label>
+                <input id="cDailyTime" value="15:00 - 16:30" required class="w-full px-3 py-2.5 border border-indigo-200 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-2">
+              <button type="button" onclick="adminTab='courses'; renderWorkspace()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-600">Bekor qilish</button>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-lg shadow-indigo-200">Kursni yaratish</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function bindAdminCourseForm() {
+      const form = document.getElementById('adminCreateCourseForm');
+      if (!form) return;
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const startDate = document.getElementById('cStart').value;
+        const endDate = document.getElementById('cEnd').value;
+        if (endDate < startDate) {
+          showToast('Tugash sanasi boshlanish sanasidan oldin bo‘lishi mumkin emas!', 'error');
+          return;
+        }
+        const db = getDB();
+        const newCourse = {
+          id: uid('c'),
+          title: document.getElementById('cTitle').value.trim(),
+          description: document.getElementById('cDesc').value.trim() || 'Admin tomonidan yaratilgan kurs.',
+          teacherId: document.getElementById('cTeacher').value,
+          startDate,
+          endDate,
+          durationMonths: Number(document.getElementById('cDurationMonths').value) || 1,
+          monthlyLessons: Number(document.getElementById('cMonthlyLessons').value) || 60,
+          lessonDurationMinutes: Number(document.getElementById('cLessonMinutes').value) || 90,
+          dailyTime: document.getElementById('cDailyTime').value.trim() || '14:00 - 15:30',
+          scheduleDays: 'Oylik 60 dars rejasi asosida',
+          activeLessonNumber: 1,
+          studentIds: [],
+          topics: [],
+          schedule: [],
+          activityLogs: {}
+        };
+        db.courses.unshift(newCourse);
+        saveDB(db);
+        selectedCourseId = newCourse.id;
+        adminTab = 'courses';
+        showToast(`"${newCourse.title}" kursi (${newCourse.monthlyLessons} ta dars) yaratildi!`, 'success');
+        renderWorkspace();
+      });
+    }
+
+    function renderAdminCoursesView(db, activeCourse, teachers) {
+      if (!db.courses.length) {
+        return `<div class="bg-white p-10 rounded-3xl border text-center text-slate-400">Hozircha kurslar yo‘q. Yangi kurs yarating.</div>`;
+      }
+
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <!-- Course List -->
+          <div class="lg:col-span-4 space-y-3">
+            ${db.courses.map(c => {
+              const t = db.users.find(u => u.id === c.teacherId);
+              const stats = getCourseTimeStats(c);
+              const selected = activeCourse && c.id === activeCourse.id;
+              return `
+                <div onclick="selectedCourseId='${c.id}'; renderWorkspace()" class="cursor-pointer bg-white rounded-2xl p-4 border transition ${selected ? 'border-indigo-500 ring-2 ring-indigo-100 shadow-sm' : 'border-slate-200 hover:border-slate-300'}">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="font-bold text-slate-900 text-sm">${escapeHtml(c.title)}</h3>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${stats.statusClass}">${stats.statusLabel}</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1">👨‍🏫 ${t ? escapeHtml(t.name) : 'Biriktirilmagan'}</p>
+                  <div class="mt-3 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                    <span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md">Oylik: ${c.monthlyLessons} dars</span>
+                    <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${c.durationMonths} oy (${stats.totalDays} kun)</span>
+                    <span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md">Mavzu: ${c.topics.length}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Selected Course Detail & 60 Lessons -->
+          <div class="lg:col-span-8 space-y-5">
+            ${activeCourse ? (() => {
+              const stats = getCourseTimeStats(activeCourse);
+              const teacher = db.users.find(u => u.id === activeCourse.teacherId);
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${stats.statusClass}">${stats.statusLabel}</span>
+                      <h2 class="text-xl font-black text-slate-900 mt-2">${escapeHtml(activeCourse.title)}</h2>
+                      <p class="text-xs text-slate-500 mt-1">${escapeHtml(activeCourse.description)}</p>
+                    </div>
+                    <div class="flex gap-2">
+                      <button onclick="openEditCourseModal('${activeCourse.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold">✏️ Tahrirlash</button>
+                      <button onclick="deleteCourse('${activeCourse.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">🗑️</button>
+                    </div>
+                  </div>
+
+                  <!-- Duration & Time Grid -->
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+                    <div class="bg-slate-50 p-3 rounded-xl">
+                      <p class="text-[11px] text-slate-400 font-semibold">Boshlanish sanasi</p>
+                      <p class="text-xs font-black text-slate-800 mt-0.5">${formatDateUz(activeCourse.startDate)}</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl">
+                      <p class="text-[11px] text-slate-400 font-semibold">Tugash sanasi</p>
+                      <p class="text-xs font-black text-slate-800 mt-0.5">${formatDateUz(activeCourse.endDate)}</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl">
+                      <p class="text-[11px] text-slate-400 font-semibold">Qancha vaqt davom etadi</p>
+                      <p class="text-xs font-black text-slate-800 mt-0.5">${activeCourse.durationMonths} oy (${stats.totalDays} kun)</p>
+                    </div>
+                    <div class="bg-indigo-50 p-3 rounded-xl">
+                      <p class="text-[11px] text-indigo-500 font-semibold">1 dars / Vaqti</p>
+                      <p class="text-xs font-black text-indigo-800 mt-0.5">${activeCourse.lessonDurationMinutes} daqiqa (${escapeHtml(activeCourse.dailyTime)})</p>
+                    </div>
+                  </div>
+
+                  <div class="mt-4">
+                    <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+                      <span>O‘tgan vaqt: <b>${stats.elapsedDays} kun</b></span>
+                      <span>Qolgan vaqt: <b>${stats.remainingDays} kun</b> (${stats.percent}%)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-indigo-600 rounded-full" style="width:${stats.percent}%"></div>
+                    </div>
+                  </div>
+
+                  <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-4 text-xs text-slate-600">
+                    <span>👨‍🏫 Ustoz: <b>${teacher ? escapeHtml(teacher.name) : '—'}</b></span>
+                    <span>🎓 O‘quvchilar: <b>${activeCourse.studentIds.length} ta</b></span>
+                    <span>📝 Mavzular: <b>${activeCourse.topics.length} ta</b></span>
+                    <span>📅 Oylik darslar: <b>${activeCourse.monthlyLessons} ta</b></span>
+                  </div>
+                </div>
+
+                ${render60LessonsBoard(activeCourse, true)}
+              `;
+            })() : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function openEditCourseModal(courseId) {
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      const teachers = db.users.filter(u => u.role === 'teacher');
+      if (!c) return;
+      openModal(`
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-black">Kurs va muddatni tahrirlash</h3>
+          <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
+        </div>
+        <form onsubmit="saveCourseEdits(event, '${c.id}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Kurs nomi</label>
+            <input id="ecTitle" value="${escapeHtml(c.title)}" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">Teacher</label>
+              <select id="ecTeacher" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+                ${teachers.map(t => `<option value="${t.id}" ${t.id===c.teacherId?'selected':''}>${escapeHtml(t.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Oylik darslar soni</label>
+              <input id="ecMonthly" type="number" min="1" max="120" value="${c.monthlyLessons}" required class="w-full px-3 py-2 border rounded-xl text-sm font-bold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">Boshlanishi</label>
+              <input id="ecStart" type="date" value="${c.startDate}" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Tugashi</label>
+              <input id="ecEnd" type="date" value="${c.endDate}" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Davomiyligi (oy)</label>
+              <input id="ecMonths" type="number" min="1" value="${c.durationMonths}" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">1 dars (daqiqa)</label>
+              <input id="ecMin" type="number" min="15" value="${c.lessonDurationMinutes}" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Dars vaqti</label>
+              <input id="ecTime" value="${escapeHtml(c.dailyTime)}" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded-xl text-sm font-bold">Bekor qilish</button>
+            <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold">Saqlash</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveCourseEdits(e, courseId) {
+      e.preventDefault();
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      c.title = document.getElementById('ecTitle').value.trim();
+      c.teacherId = document.getElementById('ecTeacher').value;
+      c.monthlyLessons = Number(document.getElementById('ecMonthly').value) || 60;
+      c.startDate = document.getElementById('ecStart').value;
+      c.endDate = document.getElementById('ecEnd').value;
+      c.durationMonths = Number(document.getElementById('ecMonths').value) || 1;
+      c.lessonDurationMinutes = Number(document.getElementById('ecMin').value) || 90;
+      c.dailyTime = document.getElementById('ecTime').value.trim();
+      saveDB(db);
+      closeModal();
+      showToast('Kurs ma’lumotlari yangilandi!', 'success');
+      renderWorkspace();
+    }
+
+    function deleteCourse(courseId) {
+      if (!confirm('Haqiqatan ham bu kursni o‘chirmoqchimisiz?')) return;
+      const db = getDB();
+      db.courses = db.courses.filter(c => c.id !== courseId);
+      saveDB(db);
+      selectedCourseId = db.courses[0]?.id || null;
+      showToast('Kurs o‘chirildi', 'info');
+      renderWorkspace();
+    }
+
+    function renderAdminUsers(db) {
+      return `
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-black text-slate-900 mb-3">➕ Yangi foydalanuvchi qo‘shish</h3>
+            <form onsubmit="adminAddUser(event)" class="space-y-3">
+              <input id="auName" required placeholder="Ism familiya" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+              <input id="auEmail" type="email" required placeholder="Email" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
+              <div class="grid grid-cols-2 gap-3">
+                <select id="auRole" class="px-3 py-2.5 border rounded-xl text-sm bg-white">
+                  <option value="teacher">Teacher (Ustoz)</option>
+                  <option value="student">Student (O‘quvchi)</option>
+                </select>
+                <input id="auPass" value="123456" required placeholder="Parol" class="px-3 py-2.5 border rounded-xl text-sm" />
+              </div>
+              <button class="w-full bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-bold">Qo‘shish</button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-black text-slate-900 mb-3">👥 Tizim foydalanuvchilari (${db.users.length})</h3>
+            <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+              ${db.users.map(u => `
+                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl text-sm">
+                  <div>
+                    <p class="font-bold text-slate-800">${escapeHtml(u.name)}</p>
+                    <p class="text-xs text-slate-400">${escapeHtml(u.email)}</p>
+                  </div>
+                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${u.role==='admin'?'bg-violet-100 text-violet-700':u.role==='teacher'?'bg-sky-100 text-sky-700':'bg-emerald-100 text-emerald-700'}">${u.role.toUpperCase()}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function adminAddUser(e) {
+      e.preventDefault();
+      const db = getDB();
+      const email = document.getElementById('auEmail').value.trim().toLowerCase();
+      if (db.users.some(u => u.email.toLowerCase() === email)) {
+        showToast('Bu email allaqachon mavjud!', 'error');
+        return;
+      }
+      db.users.push({
+        id: uid('u'),
+        name: document.getElementById('auName').value.trim(),
+        email,
+        role: document.getElementById('auRole').value,
+        password: document.getElementById('auPass').value,
+        blocked: false
+      });
+      saveDB(db);
+      showToast('Foydalanuvchi qo‘shildi!', 'success');
+      renderWorkspace();
+    }
+
+    // ADMIN: CREATE PARENTS, PARENT GROUPS, EDIT LOGIN/PASS, BLOCK/UNBLOCK
+    function renderAdminParents(db) {
+      const students = db.users.filter(u => u.role === 'student');
+      const parents = db.users.filter(u => u.role === 'parent');
+
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <!-- Left: Create Parent Group + Create Parent -->
+          <div class="lg:col-span-5 space-y-5">
+            <!-- Create Parent Group -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <h3 class="font-black text-slate-900">👨‍👩‍👧‍👦 Ota-onalar guruhini yaratish</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Ota-onalarni guruhlarga ajratib nazorat qiling.</p>
+              <form onsubmit="adminCreateParentGroup(event)" class="mt-3 space-y-3">
+                <input id="pgName" required placeholder="Guruh nomi (masalan: Frontend Ota-onalar)" class="w-full px-3 py-2 border rounded-xl text-sm" />
+                <select id="pgCourse" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+                  ${db.courses.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('')}
+                </select>
+                <input id="pgDesc" placeholder="Guruh izohi" class="w-full px-3 py-2 border rounded-xl text-sm" />
+                <button class="w-full bg-amber-600 hover:bg-amber-700 text-white py-2.5 rounded-xl text-xs font-bold">Guruh yaratish</button>
+              </form>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
+                <p class="text-xs font-bold text-slate-500">Mavjud guruhlar (${db.parentGroups.length}):</p>
+                ${db.parentGroups.map(g => {
+                  const course = db.courses.find(c => c.id === g.courseId);
+                  const count = parents.filter(p => p.parentGroupId === g.id).length;
+                  return `
+                    <div class="flex items-center justify-between bg-amber-50/70 border border-amber-100 rounded-xl px-3 py-2 text-xs">
+                      <div>
+                        <p class="font-bold text-amber-950">${escapeHtml(g.name)}</p>
+                        <p class="text-[11px] text-amber-700">${course ? escapeHtml(course.title) : 'Umumiy'} • ${count} ta ota-ona</p>
+                      </div>
+                      <button onclick="deleteParentGroup('${g.id}')" class="text-rose-600 hover:underline font-bold">O‘chirish</button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Create Parent Account -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <h3 class="font-black text-slate-900">➕ Create Parent (Ota-ona qo‘shish)</h3>
+              <form onsubmit="adminCreateParent(event)" class="mt-3 space-y-3">
+                <input id="cpName" required placeholder="Ota-ona ismi familiyasi" class="w-full px-3 py-2 border rounded-xl text-sm" />
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="cpEmail" type="email" required placeholder="Login (email)" class="w-full px-3 py-2 border rounded-xl text-sm" />
+                  <input id="cpPass" value="123456" required placeholder="Parol" class="w-full px-3 py-2 border rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Ota-onalar guruhi</label>
+                  <select id="cpGroup" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+                    <option value="">Guruhsiz</option>
+                    ${db.parentGroups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Farzandini (Student) biriktiring</label>
+                  <select id="cpChild" required class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+                    ${students.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.email)})</option>`).join('')}
+                  </select>
+                </div>
+                <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-bold">Ota-ona akkauntini yaratish</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right: Parent Monitoring & Control List -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-black text-slate-900 text-base">🛡️ Ota-onalarni nazorat qilish (${parents.length} nafar)</h3>
+                <p class="text-xs text-slate-500">Admin ota-onaning login/parolini o‘zgartira oladi, farzandini tahrirlaydi va bloklab qo‘ya oladi.</p>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              ${parents.length ? parents.map(p => {
+                const grp = db.parentGroups.find(g => g.id === p.parentGroupId);
+                const children = (p.childIds || []).map(cid => db.users.find(u => u.id === cid)).filter(Boolean);
+                return `
+                  <div class="border rounded-2xl p-4 ${p.blocked ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200'}">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                          <h4 class="font-bold text-slate-900">${escapeHtml(p.name)}</h4>
+                          ${p.blocked
+                            ? '<span class="text-[10px] font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-full">🚫 BLOKLANGAN</span>'
+                            : '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">● Aktiv</span>'}
+                          ${grp ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">${escapeHtml(grp.name)}</span>` : ''}
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">🔑 Login: <b>${escapeHtml(p.email)}</b> • Parol: <code class="bg-slate-100 px-1.5 py-0.5 rounded">${escapeHtml(p.password)}</code></p>
+                        <p class="text-xs text-indigo-700 mt-1">🎓 Farzandi: <b>${children.length ? children.map(c => escapeHtml(c.name)).join(', ') : 'Biriktirilmagan'}</b></p>
+                      </div>
+
+                      <div class="flex flex-wrap gap-1.5">
+                        <button onclick="openEditParentModal('${p.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">✏️ Login / Parol</button>
+                        <button onclick="toggleBlockUser('${p.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${p.blocked ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-rose-600 text-white hover:bg-rose-700'}">
+                          ${p.blocked ? '✅ Blokdan ochish' : '🚫 Bloklash'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('') : '<p class="text-center py-8 text-sm text-slate-400">Ota-onalar hali yaratilmagan.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function adminCreateParentGroup(e) {
+      e.preventDefault();
+      const db = getDB();
+      db.parentGroups.push({
+        id: uid('pg'),
+        name: document.getElementById('pgName').value.trim(),
+        courseId: document.getElementById('pgCourse').value,
+        description: document.getElementById('pgDesc').value.trim()
+      });
+      saveDB(db);
+      showToast('Ota-onalar guruhi yaratildi!', 'success');
+      renderWorkspace();
+    }
+
+    function deleteParentGroup(pgId) {
+      const db = getDB();
+      db.parentGroups = db.parentGroups.filter(g => g.id !== pgId);
+      db.users.forEach(u => { if (u.parentGroupId === pgId) u.parentGroupId = ''; });
+      saveDB(db);
+      showToast('Guruh o‘chirildi', 'info');
+      renderWorkspace();
+    }
+
+    function adminCreateParent(e) {
+      e.preventDefault();
+      const db = getDB();
+      const email = document.getElementById('cpEmail').value.trim().toLowerCase();
+      if (db.users.some(u => u.email.toLowerCase() === email)) {
+        showToast('Bu login (email) allaqachon mavjud!', 'error');
+        return;
+      }
+      const childId = document.getElementById('cpChild').value;
+      db.users.push({
+        id: uid('u_parent'),
+        name: document.getElementById('cpName').value.trim(),
+        email,
+        password: document.getElementById('cpPass').value,
+        role: 'parent',
+        blocked: false,
+        parentGroupId: document.getElementById('cpGroup').value,
+        childIds: childId ? [childId] : []
+      });
+      saveDB(db);
+      showToast('Ota-ona akkaunti yaratildi!', 'success');
+      renderWorkspace();
+    }
+
+    function openEditParentModal(parentId) {
+      const db = getDB();
+      const p = db.users.find(u => u.id === parentId);
+      const students = db.users.filter(u => u.role === 'student');
+      if (!p) return;
+      openModal(`
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-black">✏️ Ota-ona login va parolini o‘zgartirish</h3>
+          <button onclick="closeModal()" class="text-slate-400 text-xl">✕</button>
+        </div>
+        <form onsubmit="saveParentCredentials(event, '${p.id}')" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold mb-1">Ota-ona ismi</label>
+            <input id="epName" value="${escapeHtml(p.name)}" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">Yangi login (email)</label>
+              <input id="epEmail" type="email" value="${escapeHtml(p.email)}" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Yangi parol</label>
+              <input id="epPass" value="${escapeHtml(p.password)}" required class="w-full px-3 py-2 border rounded-xl text-sm font-bold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">Ota-onalar guruhi</label>
+              <select id="epGroup" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+                <option value="">Guruhsiz</option>
+                ${db.parentGroups.map(g => `<option value="${g.id}" ${g.id===p.parentGroupId?'selected':''}>${escapeHtml(g.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">Farzandi (Student)</label>
+              <select id="epChild" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+                ${students.map(s => `<option value="${s.id}" ${(p.childIds||[]).includes(s.id)?'selected':''}>${escapeHtml(s.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded-xl text-sm font-bold">Bekor qilish</button>
+            <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold">Saqlash</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveParentCredentials(e, parentId) {
+      e.preventDefault();
+      const db = getDB();
+      const p = db.users.find(u => u.id === parentId);
+      if (!p) return;
+      const newEmail = document.getElementById('epEmail').value.trim().toLowerCase();
+      if (db.users.some(u => u.id !== parentId && u.email.toLowerCase() === newEmail)) {
+        showToast('Bu login (email) boshqa foydalanuvchida band!', 'error');
+        return;
+      }
+      p.name = document.getElementById('epName').value.trim();
+      p.email = newEmail;
+      p.password = document.getElementById('epPass').value;
+      p.parentGroupId = document.getElementById('epGroup').value;
+      const childId = document.getElementById('epChild').value;
+      p.childIds = childId ? [childId] : [];
+      saveDB(db);
+      closeModal();
+      showToast('Ota-ona login, parol va ma’lumotlari yangilandi!', 'success');
+      renderWorkspace();
+    }
+
+    function toggleBlockUser(userId) {
+      const db = getDB();
+      const u = db.users.find(x => x.id === userId);
+      if (!u) return;
+      u.blocked = !u.blocked;
+      saveDB(db);
+      showToast(u.blocked ? `${u.name} bloklandi!` : `${u.name} blokdan chiqarildi!`, u.blocked ? 'warning' : 'success');
+      renderWorkspace();
+    }
+
+    // ADMIN: FEEDBACK TO STUDENT & TEACHER
+    function renderAdminFeedbacks(db) {
+      const targets = db.users.filter(u => u.role === 'teacher' || u.role === 'student');
+      const sortedFbs = db.feedbacks.slice().reverse();
+
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-black text-slate-900">💬 Student va Teacher ga Feedback berish</h3>
+            <p class="text-xs text-slate-500 mt-1">Admin ustozlarga ham, o‘quvchilarga ham baho va tavsiya (feedback) yuborishi mumkin.</p>
+            <form onsubmit="adminSendFeedback(event)" class="mt-4 space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Kimga yuboriladi *</label>
+                <select id="afbTarget" required class="w-full px-3 py-2.5 border rounded-xl text-sm bg-white">
+                  ${targets.map(t => `<option value="${t.id}">[${t.role === 'teacher' ? 'Teacher' : 'Student'}] ${escapeHtml(t.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Kurs</label>
+                  <select id="afbCourse" class="w-full px-3 py-2.5 border rounded-xl text-sm bg-white">
+                    ${db.courses.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Baho (1-5 ⭐)</label>
+                  <select id="afbRating" class="w-full px-3 py-2.5 border rounded-xl text-sm bg-white font-bold">
+                    <option value="5">5 ⭐ (A'lo)</option>
+                    <option value="4">4 ⭐ (Yaxshi)</option>
+                    <option value="3">3 ⭐ (O‘rtacha)</option>
+                    <option value="2">2 ⭐ (Nazorat kerak)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Feedback matni *</label>
+                <textarea id="afbMsg" rows="3" required placeholder="Dars sifati, intizom yoki natija bo‘yicha fikringiz..." class="w-full px-3 py-2.5 border rounded-xl text-sm"></textarea>
+              </div>
+              <button class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-bold">Feedback yuborish</button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-black text-slate-900 mb-4">📋 Barcha feedbacklar (${sortedFbs.length})</h3>
+            <div class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+              ${sortedFbs.map(fb => {
+                const fromU = db.users.find(u => u.id === fb.fromUserId);
+                const toU = db.users.find(u => u.id === fb.toUserId);
+                const course = db.courses.find(c => c.id === fb.courseId);
+                return `
+                  <div class="border border-slate-200 rounded-2xl p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="px-2 py-0.5 rounded-full font-bold ${fb.fromRole==='admin'?'bg-violet-100 text-violet-700':'bg-sky-100 text-sky-700'}">${fb.fromRole.toUpperCase()}: ${fromU ? escapeHtml(fromU.name) : '—'}</span>
+                        <span>→</span>
+                        <span class="px-2 py-0.5 rounded-full font-bold ${fb.toRole==='teacher'?'bg-sky-50 text-sky-700':'bg-emerald-100 text-emerald-700'}">${fb.toRole.toUpperCase()}: ${toU ? escapeHtml(toU.name) : '—'}</span>
+                      </div>
+                      <span class="text-xs font-black text-amber-500">${'⭐'.repeat(fb.rating || 5)}</span>
+                    </div>
+                    <p class="text-sm text-slate-700 mt-2">${escapeHtml(fb.message)}</p>
+                    <div class="flex justify-between text-[11px] text-slate-400 mt-2">
+                      <span>${course ? escapeHtml(course.title) : ''} ${fb.homeworkTitle ? '• ' + escapeHtml(fb.homeworkTitle) : ''}</span>
+                      <span>${escapeHtml(fb.createdAt)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function adminSendFeedback(e) {
+      e.preventDefault();
+      const db = getDB();
+      const targetId = document.getElementById('afbTarget').value;
+      const targetUser = db.users.find(u => u.id === targetId);
+      if (!targetUser) return;
+      db.feedbacks.push({
+        id: uid('fb'),
+        fromUserId: currentUser.id,
+        fromRole: 'admin',
+        toUserId: targetUser.id,
+        toRole: targetUser.role,
+        courseId: document.getElementById('afbCourse').value,
+        category: targetUser.role === 'teacher' ? 'Admin → Teacher' : 'Admin → Student',
+        rating: Number(document.getElementById('afbRating').value) || 5,
+        message: document.getElementById('afbMsg').value.trim(),
+        homeworkTitle: '',
+        createdAt: new Date().toLocaleString('uz-UZ', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      });
+      saveDB(db);
+      showToast(`${targetUser.name} ga feedback yuborildi!`, 'success');
+      renderWorkspace();
+    }
+
+    // =========================================================================
+    // TEACHER WORKSPACE
+    // =========================================================================
+    function renderTeacherWorkspace(db) {
+      const myCourses = db.courses.filter(c => c.teacherId === currentUser.id);
+      const coursesToShow = myCourses.length ? myCourses : db.courses;
+      if (!selectedCourseId || !coursesToShow.some(c => c.id === selectedCourseId)) {
+        selectedCourseId = coursesToShow[0]?.id || null;
+      }
+      const course = coursesToShow.find(c => c.id === selectedCourseId);
+
+      if (!course) {
+        document.getElementById('mainContent').innerHTML = `
+          <div class="bg-white rounded-3xl border p-10 text-center">
+            <p class="text-3xl mb-2">👨‍🏫</p>
+            <h2 class="text-xl font-black">Sizga hali kurs biriktirilmagan</h2>
+            <p class="text-sm text-slate-500 mt-1">Admin yangi kurs yaratib sizni o‘qituvchi sifatida biriktirishi kerak.</p>
+          </div>`;
+        return;
+      }
+
+      const stats = getCourseTimeStats(course);
+      const sentCount = course.topics.filter(t => t.sentToStudents).length;
+      const adminFeedbacksToMe = db.feedbacks.filter(f => f.toUserId === currentUser.id).slice().reverse();
+
+      document.getElementById('mainContent').innerHTML = `
+        <!-- Course Selector Bar -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="text-xs font-bold text-slate-500 uppercase">Kursni tanlang:</label>
+            <select onchange="selectedCourseId=this.value; renderWorkspace()" class="px-4 py-2 border border-slate-200 rounded-xl font-bold text-sm bg-slate-50 outline-none focus:ring-2 focus:ring-indigo-500">
+              ${coursesToShow.map(c => `<option value="${c.id}" ${c.id===course.id?'selected':''}>${escapeHtml(c.title)} (${c.topics.length} mavzu)</option>`).join('')}
+            </select>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${stats.statusClass}">${stats.statusLabel}</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs font-semibold text-slate-600">
+            <span class="bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-xl">📅 Oylik: <b>${course.monthlyLessons} dars</b></span>
+            <span class="bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-xl">● Aktiv dars: <b>#${course.activeLessonNumber || 1}</b></span>
+            <span class="bg-slate-100 px-3 py-1.5 rounded-xl">📝 Mavzular: <b>${course.topics.length}</b> (Yuborilgan: ${sentCount})</span>
+            <span class="bg-slate-100 px-3 py-1.5 rounded-xl">🎓 O‘quvchilar: <b>${course.studentIds.length} ta</b></span>
+          </div>
+        </div>
+
+        ${adminFeedbacksToMe.length ? `
+          <div class="bg-violet-50 border border-violet-200 rounded-2xl p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-violet-950">
+              <span class="font-black">🛡️ Admin feedbacki (${adminFeedbacksToMe[0].rating}⭐):</span>
+              <span>"${escapeHtml(adminFeedbacksToMe[0].message)}"</span>
+              <span class="text-violet-500 ml-2">(${escapeHtml(adminFeedbacksToMe[0].createdAt)})</span>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Teacher Sub-tabs -->
+        <div class="flex flex-wrap gap-2 mb-5">
+          <button onclick="teacherTab='topics'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${teacherTab==='topics'?'bg-indigo-600 text-white border-indigo-600':'bg-white text-slate-700 border-slate-200'}">📝 Mavzular (${course.topics.length})</button>
+          <button onclick="teacherTab='daily'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${teacherTab==='daily'?'bg-emerald-600 text-white border-emerald-600':'bg-white text-slate-700 border-slate-200'}">✅ Baho, Davomat & Vazifa Feedback</button>
+          <button onclick="teacherTab='students'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${teacherTab==='students'?'bg-indigo-600 text-white border-indigo-600':'bg-white text-slate-700 border-slate-200'}">🎓 O‘quvchilar (${course.studentIds.length})</button>
+          <button onclick="teacherTab='schedule'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${teacherTab==='schedule'?'bg-indigo-600 text-white border-indigo-600':'bg-white text-slate-700 border-slate-200'}">🗓️ Kurs jadvali (${course.schedule.length})</button>
+          <button onclick="teacherTab='chat'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${teacherTab==='chat'?'bg-sky-600 text-white border-sky-600':'bg-white text-slate-700 border-slate-200'}">💬 Muloqot (Student & Parents)</button>
+          <button onclick="teacherTab='lessons60'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${teacherTab==='lessons60'?'bg-indigo-600 text-white border-indigo-600':'bg-white text-slate-700 border-slate-200'}">📊 ${course.monthlyLessons} ta dars</button>
+        </div>
+
+        ${teacherTab === 'topics' ? renderTeacherTopics(course) : ''}
+        ${teacherTab === 'daily' ? renderTeacherDailyGrading(db, course) : ''}
+        ${teacherTab === 'schedule' ? renderTeacherSchedule(course) : ''}
+        ${teacherTab === 'students' ? renderTeacherStudents(db, course) : ''}
+        ${teacherTab === 'chat' ? renderTeacherChat(db, course) : ''}
+        ${teacherTab === 'lessons60' ? render60LessonsBoard(course, true) : ''}
+      `;
+    }
+
+    function renderTeacherTopicsListHtml(course) {
+      const sorted = course.topics.slice().sort((a, b) => Number(a.lessonNumber) - Number(b.lessonNumber));
+      const filtered = sorted.filter(t => {
+        if (topicFilter === 'sent' && !t.sentToStudents) return false;
+        if (topicFilter === 'draft' && t.sentToStudents) return false;
+        if (topicSearch && !t.title.toLowerCase().includes(topicSearch.toLowerCase()) && !String(t.lessonNumber).includes(topicSearch)) return false;
+        return true;
+      });
+      return filtered.length ? filtered.map(t => {
+        const isActive = Number(course.activeLessonNumber) === Number(t.lessonNumber);
+        return `
+          <div class="border rounded-2xl p-4 transition ${isActive ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 hover:border-slate-300'}">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="flex items-start gap-3">
+                <span class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${isActive ? 'bg-emerald-600 text-white' : 'bg-indigo-100 text-indigo-700'}">#${t.lessonNumber}</span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(t.title)}</h4>
+                    ${isActive ? '<span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full">AKTIV DARS</span>' : ''}
+                    ${t.sentToStudents
+                      ? '<span class="text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">O‘quvchilarga yuborilgan ✓</span>'
+                      : '<span class="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">Hali yuborilmagan</span>'}
+                  </div>
+                  <p class="text-xs text-slate-500 mt-1">${escapeHtml(t.description)}</p>
+                  ${t.homework ? `<p class="text-[11px] text-slate-600 mt-1">📌 <b>Vazifa:</b> ${escapeHtml(t.homework)}</p>` : ''}
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="setActiveLesson('${course.id}', ${t.lessonNumber})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${isActive ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}">
+                  ${isActive ? '● Aktiv' : 'Aktiv dars qilish'}
+                </button>
+                <button onclick="toggleSendTopic('${course.id}', '${t.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${t.sentToStudents ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-indigo-600 text-white hover:bg-indigo-700'}">
+                  ${t.sentToStudents ? 'Bekor qilish' : '📤 Yuborish'}
+                </button>
+                <button onclick="deleteTopic('${course.id}', '${t.id}')" class="px-2 py-1.5 rounded-lg text-[11px] bg-rose-50 text-rose-600 hover:bg-rose-100">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') : '<p class="text-center py-10 text-sm text-slate-400">Mavzular topilmadi.</p>';
+    }
+
+    function handleTopicSearch(val, courseId) {
+      topicSearch = val;
+      const db = getDB();
+      const course = db.courses.find(c => c.id === courseId);
+      const container = document.getElementById('teacherTopicsList');
+      if (course && container) {
+        container.innerHTML = renderTeacherTopicsListHtml(course);
+      }
+    }
+
+    function renderTeacherTopics(course) {
+      const sorted = course.topics.slice().sort((a, b) => Number(a.lessonNumber) - Number(b.lessonNumber));
+      const nextNum = sorted.length ? Math.max(...sorted.map(x => Number(x.lessonNumber))) + 1 : 1;
+
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <!-- Add Topic Panel -->
+          <div class="lg:col-span-4 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <h3 class="font-black text-slate-900">➕ Yangi mavzu qo‘shish</h3>
+              <form onsubmit="addSingleTopic(event, '${course.id}')" class="mt-4 space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Dars raqami</label>
+                    <input id="tNum" type="number" min="1" max="120" value="${nextNum}" required class="w-full px-3 py-2 border rounded-xl text-sm font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Sana</label>
+                    <input id="tDate" type="date" value="${new Date().toISOString().slice(0, 10)}" class="w-full px-3 py-2 border rounded-xl text-sm" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Mavzu nomi *</label>
+                  <input id="tTitle" required placeholder="Masalan: React Hooks asoslari" class="w-full px-3 py-2 border rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Mavzu mazmuni / izoh</label>
+                  <textarea id="tDesc" rows="2" placeholder="O‘quvchilar uchun tushuntirish..." class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Uyga vazifa</label>
+                  <input id="tHw" placeholder="Masalan: 3 ta amaliy mashq" class="w-full px-3 py-2 border rounded-xl text-sm" />
+                </div>
+                <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                  <input id="tSendNow" type="checkbox" checked class="rounded text-indigo-600" />
+                  Qo‘shilganda darhol o‘quvchilarga yuborilsin
+                </label>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl font-bold text-sm">Mavzuni qo‘shish</button>
+              </form>
+            </div>
+
+            <!-- Bulk / 50 Topics Generator -->
+            <div class="bg-gradient-to-br from-indigo-50 to-violet-50 rounded-2xl border border-indigo-200 p-5">
+              <h4 class="font-black text-indigo-950 text-sm">⚡ Tezkor: 50 ta mavzu qo‘shish</h4>
+              <p class="text-xs text-indigo-700 mt-1">Kursga birdaniga 50 ta mavzu qo‘shing yoki o‘zingizning ro‘yxatingizni kiriting — barcha 50 ta mavzu ro‘yxatda ko‘rinadi.</p>
+              <div class="mt-3 space-y-2">
+                <button onclick="generate50Topics('${course.id}')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-bold transition">🚀 50 ta mavzuni avtomatik qo‘shish</button>
+                <button onclick="openBulkTopicsModal('${course.id}')" class="w-full bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 py-2 rounded-xl text-xs font-bold transition">📋 Ro‘yxatdan ko‘p mavzu qo‘shish</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Topics List (50+ visible) -->
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="font-black text-slate-900 text-base">📚 Kurs mavzulari — Jami: <span class="text-indigo-600">${sorted.length} ta</span></h3>
+                <p class="text-xs text-slate-500">Mavzularni o‘quvchilarga yuboring — yuborilgan mavzular Student panelida ko‘rinadi.</p>
+              </div>
+              <button onclick="sendAllTopics('${course.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">📤 Barchasini o‘quvchilarga yuborish</button>
+            </div>
+
+            <!-- Search & Filter -->
+            <div class="flex flex-wrap gap-2 mb-4">
+              <input value="${escapeHtml(topicSearch)}" oninput="handleTopicSearch(this.value, '${course.id}')" placeholder="Mavzu nomi yoki raqami bo‘yicha qidirish..." class="flex-1 min-w-[200px] px-3 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div class="flex gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                <button onclick="topicFilter='all'; renderWorkspace()" class="px-3 py-1.5 rounded-lg ${topicFilter==='all'?'bg-white shadow-sm text-slate-900':'text-slate-500'}">Barchasi (${sorted.length})</button>
+                <button onclick="topicFilter='sent'; renderWorkspace()" class="px-3 py-1.5 rounded-lg ${topicFilter==='sent'?'bg-white shadow-sm text-emerald-700':'text-slate-500'}">Yuborilgan (${sorted.filter(t=>t.sentToStudents).length})</button>
+                <button onclick="topicFilter='draft'; renderWorkspace()" class="px-3 py-1.5 rounded-lg ${topicFilter==='draft'?'bg-white shadow-sm text-amber-700':'text-slate-500'}">Yuborilmagan (${sorted.filter(t=>!t.sentToStudents).length})</button>
+              </div>
+            </div>
+
+            <!-- All Topics Scrollable List -->
+            <div id="teacherTopicsList" class="space-y-2.5 max-h-[640px] overflow-y-auto pr-1">
+              ${renderTeacherTopicsListHtml(course)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addSingleTopic(e, courseId) {
+      e.preventDefault();
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      const sendNow = document.getElementById('tSendNow').checked;
+      c.topics.push({
+        id: uid('top'),
+        lessonNumber: Number(document.getElementById('tNum').value) || (c.topics.length + 1),
+        title: document.getElementById('tTitle').value.trim(),
+        description: document.getElementById('tDesc').value.trim() || 'Dars mavzusi bo‘yicha materiallar.',
+        homework: document.getElementById('tHw').value.trim(),
+        date: document.getElementById('tDate').value,
+        sentToStudents: sendNow,
+        sentAt: sendNow ? new Date().toLocaleDateString('uz-UZ') : null
+      });
+      saveDB(db);
+      showToast('Yangi mavzu qo‘shildi!', 'success');
+      renderWorkspace();
+    }
+
+    function generate50Topics(courseId) {
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      const existingNums = new Set(c.topics.map(t => Number(t.lessonNumber)));
+      let added = 0;
+      let num = 1;
+      while (added < 50) {
+        if (!existingNums.has(num)) {
+          c.topics.push({
+            id: uid('top'),
+            lessonNumber: num,
+            title: `${num}-mavzu: Amaliy va nazariy mashg‘ulot moduli`,
+            description: `${num}-dars uchun tayyorlangan o‘quv mavzusi va mashqlar to‘plami.`,
+            homework: `${num}-mavzu yuzasidan test va amaliy topshiriq`,
+            date: new Date(Date.now() + num * 86400000).toISOString().slice(0, 10),
+            sentToStudents: false,
+            sentAt: null
+          });
+          existingNums.add(num);
+          added++;
+        }
+        num++;
+      }
+      saveDB(db);
+      showToast(`50 ta mavzu qo‘shildi (Jami: ${c.topics.length} ta)! Endi "Barchasini o‘quvchilarga yuborish" tugmasi bilan yuborishingiz mumkin.`, 'success');
+      renderWorkspace();
+    }
+
+    function openBulkTopicsModal(courseId) {
+      openModal(`
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-lg font-black">Ko‘p mavzu qo‘shish (har bir qator — 1 mavzu)</h3>
+          <button onclick="closeModal()" class="text-slate-400 text-xl">✕</button>
+        </div>
+        <form onsubmit="submitBulkTopics(event, '${courseId}')" class="space-y-4">
+          <textarea id="bulkLines" rows="10" required placeholder="1-mavzu nomi&#10;2-mavzu nomi&#10;3-mavzu nomi..." class="w-full p-3 border rounded-xl text-sm"></textarea>
+          <label class="flex items-center gap-2 text-xs font-semibold">
+            <input id="bulkSend" type="checkbox" checked /> Qo‘shilgandan so‘ng o‘quvchilarga yuborilsin
+          </label>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded-xl text-sm font-bold">Bekor qilish</button>
+            <button type="submit" class="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-bold">Barchasini qo‘shish</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitBulkTopics(e, courseId) {
+      e.preventDefault();
+      const lines = document.getElementById('bulkLines').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (!lines.length) return;
+      const sendNow = document.getElementById('bulkSend').checked;
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      let nextNum = c.topics.length ? Math.max(...c.topics.map(t => Number(t.lessonNumber))) + 1 : 1;
+      lines.forEach(title => {
+        c.topics.push({
+          id: uid('top'),
+          lessonNumber: nextNum++,
+          title,
+          description: `${title} bo‘yicha dars materiallari.`,
+          homework: '',
+          date: new Date().toISOString().slice(0, 10),
+          sentToStudents: sendNow,
+          sentAt: sendNow ? new Date().toLocaleDateString('uz-UZ') : null
+        });
+      });
+      saveDB(db);
+      closeModal();
+      showToast(`${lines.length} ta mavzu qo‘shildi!`, 'success');
+      renderWorkspace();
+    }
+
+    function toggleSendTopic(courseId, topicId) {
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      const t = c?.topics.find(x => x.id === topicId);
+      if (!t) return;
+      t.sentToStudents = !t.sentToStudents;
+      t.sentAt = t.sentToStudents ? new Date().toLocaleDateString('uz-UZ') : null;
+      saveDB(db);
+      showToast(t.sentToStudents ? 'Mavzu o‘quvchilarga yuborildi!' : 'Mavzu yuborilishi bekor qilindi', 'success');
+      renderWorkspace();
+    }
+
+    function sendAllTopics(courseId) {
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      c.topics.forEach(t => {
+        t.sentToStudents = true;
+        if (!t.sentAt) t.sentAt = new Date().toLocaleDateString('uz-UZ');
+      });
+      saveDB(db);
+      showToast(`Barcha ${c.topics.length} ta mavzu o‘quvchilarga yuborildi!`, 'success');
+      renderWorkspace();
+    }
+
+    function deleteTopic(courseId, topicId) {
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      c.topics = c.topics.filter(t => t.id !== topicId);
+      saveDB(db);
+      showToast('Mavzu o‘chirildi', 'info');
+      renderWorkspace();
+    }
+
+    function setActiveLesson(courseId, lessonNumber) {
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      c.activeLessonNumber = Number(lessonNumber);
+      saveDB(db);
+      showToast(`${lessonNumber}-dars AKTIV DARS sifatida belgilandi!`, 'success');
+      renderWorkspace();
+    }
+
+    // Teacher Schedule
+    function renderTeacherSchedule(course) {
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-black text-slate-900">🗓️ Jadvalga dars qo‘shish</h3>
+            <form onsubmit="addScheduleItem(event, '${course.id}')" class="mt-4 space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Hafta kuni / Sana</label>
+                <select id="sDay" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+                  <option>Dushanba</option><option>Seshanba</option><option>Chorshanba</option>
+                  <option>Payshanba</option><option>Juma</option><option>Shanba</option><option>Har kuni</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Vaqti</label>
+                <input id="sTime" value="${escapeHtml(course.dailyTime)}" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Xona / Online havola</label>
+                <input id="sRoom" placeholder="Mars Lab #1 yoki Zoom" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Izoh / Dars turi</label>
+                <input id="sNote" placeholder="Amaliy mashg‘ulot" class="w-full px-3 py-2 border rounded-xl text-sm" />
+              </div>
+              <button class="w-full bg-indigo-600 text-white py-2.5 rounded-xl font-bold text-sm">Jadvalga qo‘shish</button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-black text-slate-900 mb-4">📅 Kurs dars jadvali</h3>
+            <div class="space-y-3">
+              ${course.schedule.length ? course.schedule.map(s => `
+                <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">${escapeHtml(s.day)}</span>
+                      <span class="font-black text-slate-800 text-sm">${escapeHtml(s.time)}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1.5">📍 ${escapeHtml(s.room)} — ${escapeHtml(s.topicNote)}</p>
+                  </div>
+                  <button onclick="deleteScheduleItem('${course.id}', '${s.id}')" class="text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl text-xs font-bold">O‘chirish</button>
+                </div>
+              `).join('') : '<p class="text-center py-8 text-sm text-slate-400">Jadval bo‘sh.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addScheduleItem(e, courseId) {
+      e.preventDefault();
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      c.schedule.push({
+        id: uid('sch'),
+        day: document.getElementById('sDay').value,
+        time: document.getElementById('sTime').value.trim(),
+        room: document.getElementById('sRoom').value.trim(),
+        topicNote: document.getElementById('sNote').value.trim() || 'Rejaviy dars'
+      });
+      saveDB(db);
+      showToast('Jadvalga qo‘shildi!', 'success');
+      renderWorkspace();
+    }
+
+    function deleteScheduleItem(courseId, schId) {
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      c.schedule = c.schedule.filter(s => s.id !== schId);
+      saveDB(db);
+      renderWorkspace();
+    }
+
+    // Teacher Students & Control
+    function renderTeacherStudents(db, course) {
+      const allStudents = db.users.filter(u => u.role === 'student');
+      const notEnrolled = allStudents.filter(s => !course.studentIds.includes(s.id));
+      const enrolled = allStudents.filter(s => course.studentIds.includes(s.id));
+
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 space-y-4">
+            <!-- Add existing student -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <h3 class="font-black text-slate-900">➕ Kursga o‘quvchi qo‘shish</h3>
+              ${notEnrolled.length ? `
+                <form onsubmit="enrollExistingStudent(event, '${course.id}')" class="mt-3 space-y-3">
+                  <select id="enrollStuId" class="w-full px-3 py-2.5 border rounded-xl text-sm bg-white">
+                    ${notEnrolled.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.email)})</option>`).join('')}
+                  </select>
+                  <button class="w-full bg-indigo-600 text-white py-2.5 rounded-xl text-sm font-bold">Kursga qo‘shish</button>
+                </form>
+              ` : '<p class="text-xs text-slate-400 mt-2">Barcha mavjud o‘quvchilar ushbu kursga qo‘shilgan.</p>'}
+            </div>
+
+            <!-- Register & enroll new student -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <h3 class="font-black text-slate-900 text-sm">🆕 Yangi o‘quvchi yaratib qo‘shish</h3>
+              <form onsubmit="createAndEnrollStudent(event, '${course.id}')" class="mt-3 space-y-2.5">
+                <input id="newStuName" required placeholder="O‘quvchi ismi" class="w-full px-3 py-2 border rounded-xl text-sm" />
+                <input id="newStuEmail" type="email" required placeholder="Email" class="w-full px-3 py-2 border rounded-xl text-sm" />
+                <button class="w-full bg-emerald-600 text-white py-2 rounded-xl text-xs font-bold">Yaratish va kursga qo‘shish</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Student Monitoring Table -->
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-black text-slate-900">👁️ O‘quvchilarni nazorat qilish (${enrolled.length} nafar)</h3>
+                <p class="text-xs text-slate-500">Aktiv dars (#${course.activeLessonNumber}) da qatnashish, davomat va faollik ballarini boshqaring.</p>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              ${enrolled.length ? enrolled.map(stu => {
+                const log = course.activityLogs[stu.id] || { attendedLessons: [], completedTopics: [], activePoints: 0, checkIns: [], teacherNote: '' };
+                const inActiveLesson = log.attendedLessons.includes(Number(course.activeLessonNumber));
+                const activityLevel = log.activePoints >= 70 ? { text: 'Faol', cls: 'bg-emerald-100 text-emerald-700' }
+                  : log.activePoints >= 35 ? { text: 'O‘rtacha', cls: 'bg-amber-100 text-amber-700' }
+                  : { text: 'Nazorat kerak', cls: 'bg-rose-100 text-rose-700' };
+
+                return `
+                  <div class="border border-slate-200 rounded-2xl p-4">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <h4 class="font-bold text-slate-900">${escapeHtml(stu.name)}</h4>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${activityLevel.cls}">${activityLevel.text}</span>
+                          ${inActiveLesson ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">✓ Aktiv darsda qatnashdi</span>' : ''}
+                        </div>
+                        <p class="text-xs text-slate-400">${escapeHtml(stu.email)}</p>
+                        <div class="flex flex-wrap gap-3 mt-2 text-xs text-slate-600">
+                          <span>📅 Davomat: <b>${log.attendedLessons.length} ta dars</b></span>
+                          <span>⭐ Faollik balli: <b class="text-indigo-600">${log.activePoints} ball</b></span>
+                          <span>💬 Aktiv harakatlar: <b>${log.checkIns.length} ta</b></span>
+                        </div>
+                        ${log.checkIns.length ? `<p class="text-[11px] text-slate-500 mt-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg">Oxirgi faollik: "${escapeHtml(log.checkIns[log.checkIns.length - 1].note)}" (${escapeHtml(log.checkIns[log.checkIns.length - 1].timestamp)})</p>` : ''}
+                      </div>
+
+                      <div class="flex flex-wrap gap-1.5">
+                        <button onclick="teacherMarkAttendance('${course.id}', '${stu.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold">+ Davomat</button>
+                        <button onclick="teacherAddPoints('${course.id}', '${stu.id}', 10)" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">+10 Ball</button>
+                        <button onclick="teacherEditNote('${course.id}', '${stu.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">📝 Izoh</button>
+                        <button onclick="removeStudentFromCourse('${course.id}', '${stu.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">✕</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('') : '<p class="text-center py-8 text-sm text-slate-400">Kursda hali o‘quvchilar yo‘q.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function enrollExistingStudent(e, courseId) {
+      e.preventDefault();
+      const stuId = document.getElementById('enrollStuId').value;
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c || c.studentIds.includes(stuId)) return;
+      c.studentIds.push(stuId);
+      if (!c.activityLogs[stuId]) {
+        c.activityLogs[stuId] = { attendedLessons: [], completedTopics: [], activePoints: 0, checkIns: [], teacherNote: '' };
+      }
+      saveDB(db);
+      showToast('O‘quvchi kursga qo‘shildi!', 'success');
+      renderWorkspace();
+    }
+
+    function createAndEnrollStudent(e, courseId) {
+      e.preventDefault();
+      const name = document.getElementById('newStuName').value.trim();
+      const email = document.getElementById('newStuEmail').value.trim().toLowerCase();
+      const db = getDB();
+      if (db.users.some(u => u.email.toLowerCase() === email)) {
+        showToast('Bu email tizimda mavjud!', 'error');
+        return;
+      }
+      const newStu = { id: uid('u'), name, email, password: '123456', role: 'student' };
+      db.users.push(newStu);
+      const c = db.courses.find(x => x.id === courseId);
+      c.studentIds.push(newStu.id);
+      c.activityLogs[newStu.id] = { attendedLessons: [], completedTopics: [], activePoints: 0, checkIns: [], teacherNote: '' };
+      saveDB(db);
+      showToast(`${name} yaratildi va kursga qo‘shildi! (Parol: 123456)`, 'success');
+      renderWorkspace();
+    }
+
+    function teacherMarkAttendance(courseId, stuId) {
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      if (!c.activityLogs[stuId]) c.activityLogs[stuId] = { attendedLessons: [], completedTopics: [], activePoints: 0, checkIns: [], teacherNote: '' };
+      const log = c.activityLogs[stuId];
+      const activeNum = Number(c.activeLessonNumber || 1);
+      if (!log.attendedLessons.includes(activeNum)) {
+        log.attendedLessons.push(activeNum);
+        log.activePoints += 15;
+        saveDB(db);
+        showToast(`${activeNum}-aktiv dars uchun davomat belgilandi (+15 ball)!`, 'success');
+      } else {
+        showToast('Bu o‘quvchi aktiv darsda allaqachon belgilangan', 'info');
+      }
+      renderWorkspace();
+    }
+
+    function teacherAddPoints(courseId, stuId, pts) {
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      if (!c.activityLogs[stuId]) c.activityLogs[stuId] = { attendedLessons: [], completedTopics: [], activePoints: 0, checkIns: [], teacherNote: '' };
+      c.activityLogs[stuId].activePoints += pts;
+      saveDB(db);
+      showToast(`+${pts} faollik balli qo‘shildi!`, 'success');
+      renderWorkspace();
+    }
+
+    function teacherEditNote(courseId, stuId) {
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      const current = c.activityLogs[stuId]?.teacherNote || '';
+      const note = prompt('O‘quvchi haqida nazorat izohi:', current);
+      if (note === null) return;
+      if (!c.activityLogs[stuId]) c.activityLogs[stuId] = { attendedLessons: [], completedTopics: [], activePoints: 0, checkIns: [], teacherNote: '' };
+      c.activityLogs[stuId].teacherNote = note.trim();
+      saveDB(db);
+      showToast('Nazorat izohi saqlandi', 'success');
+      renderWorkspace();
+    }
+
+    function removeStudentFromCourse(courseId, stuId) {
+      if (!confirm('O‘quvchini kursdan chiqarasizmi?')) return;
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      c.studentIds = c.studentIds.filter(id => id !== stuId);
+      saveDB(db);
+      showToast('O‘quvchi kursdan chiqarildi', 'info');
+      renderWorkspace();
+    }
+
+    // TEACHER: DAILY GRADING, ATTENDANCE, HOMEWORK & FEEDBACK
+    function renderTeacherDailyGrading(db, course) {
+      const enrolled = db.users.filter(u => u.role === 'student' && course.studentIds.includes(u.id));
+      const records = db.dailyRecords.filter(r => r.courseId === course.id).slice().reverse();
+      const today = new Date().toISOString().slice(0, 10);
+
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-black text-slate-900">✅ Dars kunida baho, davomat & vazifa feedback</h3>
+            <p class="text-xs text-slate-500 mt-1">Qo‘yilgan baho, davomat (keldi/kelmadi) va uyga vazifa feedbackini o‘quvchi hamda ota-onasi real vaqtda nazorat qiladi.</p>
+
+            ${enrolled.length ? `
+              <form onsubmit="teacherSaveDailyRecord(event, '${course.id}')" class="mt-4 space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">O‘quvchi *</label>
+                  <select id="drStu" required class="w-full px-3 py-2.5 border rounded-xl text-sm bg-white">
+                    ${enrolled.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Dars raqami</label>
+                    <input id="drLesson" type="number" min="1" max="120" value="${course.activeLessonNumber || 1}" required class="w-full px-3 py-2 border rounded-xl text-sm font-bold" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Dars sanasi</label>
+                    <input id="drDate" type="date" value="${today}" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Davomat</label>
+                    <select id="drAtt" class="w-full px-2 py-2 border rounded-xl text-xs bg-white font-bold">
+                      <option value="keldi">Keldi ✓</option>
+                      <option value="kechikdi">Kechikdi ⏰</option>
+                      <option value="kelmadi">Kelmadi ✕</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Baho (1-5)</label>
+                    <select id="drGrade" class="w-full px-2 py-2 border rounded-xl text-xs bg-white font-bold">
+                      <option value="5">5 (A'lo)</option>
+                      <option value="4">4 (Yaxshi)</option>
+                      <option value="3">3 (Qoniqarli)</option>
+                      <option value="2">2 (Past)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Ball (0-100)</label>
+                    <input id="drScore" type="number" min="0" max="100" value="95" required class="w-full px-2 py-2 border rounded-xl text-xs font-bold" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Uyga vazifa / Mashq nomi</label>
+                  <input id="drHwTitle" placeholder="Masalan: 5-dars mashqlari" class="w-full px-3 py-2 border rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Vazifa holati</label>
+                  <select id="drHwStatus" class="w-full px-3 py-2 border rounded-xl text-sm bg-white">
+                    <option value="bajarildi">Bajarildi ✓</option>
+                    <option value="qisman">Qisman bajarildi</option>
+                    <option value="bajarilmadi">Bajarilmadi ✕</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Teacher Feedback (nazorat izohi) *</label>
+                  <textarea id="drFb" rows="2" required placeholder="O‘quvchining darsdagi va uyga vazifadagi natijasi..." class="w-full px-3 py-2 border rounded-xl text-sm"></textarea>
+                </div>
+                <button class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-bold">Saqlash (Ota-ona va Studentga ko‘rinadi)</button>
+              </form>
+            ` : '<p class="text-xs text-slate-400 mt-4">Kursga hali o‘quvchilar qo‘shilmagan.</p>'}
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="font-black text-slate-900 mb-4">📋 Qo‘yilgan baholar, davomat va vazifa feedbacklari (${records.length})</h3>
+            <div class="space-y-3 max-h-[600px] overflow-y-auto pr-1">
+              ${records.length ? records.map(r => {
+                const stu = db.users.find(u => u.id === r.studentId);
+                const attCls = r.attendance === 'keldi' ? 'bg-emerald-100 text-emerald-700' : r.attendance === 'kechikdi' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700';
+                const hwCls = r.homeworkStatus === 'bajarildi' ? 'bg-indigo-100 text-indigo-700' : r.homeworkStatus === 'qisman' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700';
+                return `
+                  <div class="border border-slate-200 rounded-2xl p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-bold text-slate-900 text-sm">${stu ? escapeHtml(stu.name) : '—'}</span>
+                        <span class="text-[11px] bg-slate-100 px-2 py-0.5 rounded-md font-bold">#${r.lessonNumber}-dars • ${formatDateUz(r.date)}</span>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full font-bold ${attCls}">${r.attendance.toUpperCase()}</span>
+                      </div>
+                      <span class="text-sm font-black text-indigo-600">Baho: ${r.grade} (${r.score} ball)</span>
+                    </div>
+                    ${r.homeworkTitle ? `
+                      <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                        <span class="text-slate-600">📌 <b>${escapeHtml(r.homeworkTitle)}</b></span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${hwCls}">${r.homeworkStatus.toUpperCase()}</span>
+                        ${r.parentChecked ? '<span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">👁️ Ota-ona tekshirdi</span>' : ''}
+                      </div>
+                    ` : ''}
+                    <p class="text-xs text-slate-600 mt-2 bg-slate-50 p-2.5 rounded-xl">💬 <b>Teacher feedback:</b> ${escapeHtml(r.teacherFeedback)}</p>
+                  </div>
+                `;
+              }).join('') : '<p class="text-center py-8 text-sm text-slate-400">Hali kunlik baho va feedbacklar kiritilmagan.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function teacherSaveDailyRecord(e, courseId) {
+      e.preventDefault();
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      const stuId = document.getElementById('drStu').value;
+      const lessonNumber = Number(document.getElementById('drLesson').value) || 1;
+      const date = document.getElementById('drDate').value;
+      const attendance = document.getElementById('drAtt').value;
+      const grade = Number(document.getElementById('drGrade').value) || 5;
+      const score = Number(document.getElementById('drScore').value) || 0;
+      const homeworkTitle = document.getElementById('drHwTitle').value.trim();
+      const homeworkStatus = document.getElementById('drHwStatus').value;
+      const teacherFeedback = document.getElementById('drFb').value.trim();
+
+      db.dailyRecords.push({
+        id: uid('dr'),
+        courseId,
+        studentId: stuId,
+        date,
+        lessonNumber,
+        attendance,
+        grade,
+        score,
+        homeworkTitle,
+        homeworkStatus,
+        teacherFeedback,
+        parentChecked: false
+      });
+
+      // Also record into feedbacks list so Student & Parent feedback feeds stay unified
+      db.feedbacks.push({
+        id: uid('fb'),
+        fromUserId: currentUser.id,
+        fromRole: 'teacher',
+        toUserId: stuId,
+        toRole: 'student',
+        courseId,
+        category: homeworkTitle ? 'Uyga vazifa & Dars bahosi' : 'Dars nazorati',
+        rating: grade,
+        message: teacherFeedback,
+        homeworkTitle,
+        createdAt: new Date().toLocaleString('uz-UZ', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      });
+
+      // Sync attendance & points into course activityLogs
+      if (!c.activityLogs[stuId]) {
+        c.activityLogs[stuId] = { attendedLessons: [], completedTopics: [], activePoints: 0, checkIns: [], teacherNote: '' };
+      }
+      const log = c.activityLogs[stuId];
+      if (attendance !== 'kelmadi' && !log.attendedLessons.includes(lessonNumber)) {
+        log.attendedLessons.push(lessonNumber);
+      }
+      log.activePoints += Math.round(score / 10);
+      log.teacherNote = teacherFeedback;
+
+      saveDB(db);
+      showToast('Kunlik baho, davomat va feedback saqlandi!', 'success');
+      renderWorkspace();
+    }
+
+    // TEACHER CHAT WITH STUDENTS & PARENTS
+    function renderTeacherChat(db, course) {
+      const students = db.users.filter(u => u.role === 'student' && course.studentIds.includes(u.id));
+      const parents = db.users.filter(u => u.role === 'parent' && (u.childIds || []).some(cid => course.studentIds.includes(cid)));
+      const partners = [
+        ...students.map(s => ({ ...s, groupLabel: '🎓 Student' })),
+        ...parents.map(p => ({ ...p, groupLabel: '👨‍👩‍👧 Ota-ona' }))
+      ];
+      return renderChatPanel(db, course.id, partners, 'O‘quvchi yoki Ota-onani tanlab muloqot qiling');
+    }
+
+    // SHARED LEADERBOARD & CHAT HELPERS
+    function getCourseLeaderboard(db, course) {
+      const enrolled = db.users.filter(u => u.role === 'student' && course.studentIds.includes(u.id));
+      return enrolled.map(stu => {
+        const log = course.activityLogs[stu.id] || { attendedLessons: [], activePoints: 0 };
+        const recs = db.dailyRecords.filter(r => r.courseId === course.id && r.studentId === stu.id);
+        const avgGrade = recs.length ? (recs.reduce((s, r) => s + Number(r.grade || 0), 0) / recs.length).toFixed(1) : '—';
+        const avgScore = recs.length ? Math.round(recs.reduce((s, r) => s + Number(r.score || 0), 0) / recs.length) : 0;
+        const ratingPoints = (log.activePoints || 0) + avgScore;
+        return { stu, log, recs, avgGrade, avgScore, ratingPoints };
+      }).sort((a, b) => b.ratingPoints - a.ratingPoints);
+    }
+
+    function renderChatPanel(db, courseId, partners, title) {
+      if (!partners.length) {
+        return `<div class="bg-white rounded-2xl border p-8 text-center text-sm text-slate-400">Muloqot uchun foydalanuvchilar topilmadi.</div>`;
+      }
+      if (!selectedChatPartnerId || !partners.some(p => p.id === selectedChatPartnerId)) {
+        selectedChatPartnerId = partners[0].id;
+      }
+      const partner = partners.find(p => p.id === selectedChatPartnerId);
+      const thread = db.messages.filter(m =>
+        (m.senderId === currentUser.id && m.receiverId === partner.id) ||
+        (m.senderId === partner.id && m.receiverId === currentUser.id)
+      );
+
+      return `
+        <div class="grid lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-4">
+            <h3 class="font-black text-slate-900 text-sm mb-3">💬 ${escapeHtml(title)}</h3>
+            <div class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+              ${partners.map(p => {
+                const active = p.id === partner.id;
+                const count = db.messages.filter(m =>
+                  (m.senderId === currentUser.id && m.receiverId === p.id) ||
+                  (m.senderId === p.id && m.receiverId === currentUser.id)
+                ).length;
+                return `
+                  <button onclick="selectedChatPartnerId='${p.id}'; renderWorkspace()" class="w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-2 ${active ? 'border-sky-500 bg-sky-50' : 'border-slate-100 hover:bg-slate-50'}">
+                    <div>
+                      <p class="font-bold text-xs text-slate-900">${escapeHtml(p.name)}</p>
+                      <p class="text-[11px] text-slate-500">${escapeHtml(p.groupLabel)}</p>
+                    </div>
+                    <span class="text-[10px] font-bold bg-slate-100 px-2 py-0.5 rounded-full text-slate-600">${count}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 flex flex-col min-h-[460px]">
+            <div class="pb-3 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h4 class="font-black text-slate-900">${escapeHtml(partner.name)}</h4>
+                <p class="text-xs text-slate-500">${escapeHtml(partner.groupLabel)} • ${escapeHtml(partner.email)}</p>
+              </div>
+            </div>
+
+            <div class="flex-1 py-4 space-y-3 max-h-[340px] overflow-y-auto pr-1">
+              ${thread.length ? thread.map(m => {
+                const mine = m.senderId === currentUser.id;
+                return `
+                  <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[80%] rounded-2xl px-4 py-2.5 text-xs ${mine ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-800'}">
+                      <p class="leading-relaxed">${escapeHtml(m.text)}</p>
+                      <p class="text-[10px] mt-1 ${mine ? 'text-indigo-200' : 'text-slate-400'}">${escapeHtml(m.timestamp)}</p>
+                    </div>
+                  </div>
+                `;
+              }).join('') : '<p class="text-center py-12 text-xs text-slate-400">Hali xabarlar yo‘q. Suhbatni boshlang!</p>'}
+            </div>
+
+            <form onsubmit="sendChatMessage(event, '${courseId}', '${partner.id}')" class="pt-3 border-t border-slate-100 flex gap-2">
+              <input id="chatMsgInput" required placeholder="Xabar yozing..." class="flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+              <button class="bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold">Yuborish</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function sendChatMessage(e, courseId, receiverId) {
+      e.preventDefault();
+      const input = document.getElementById('chatMsgInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const db = getDB();
+      db.messages.push({
+        id: uid('msg'),
+        courseId,
+        senderId: currentUser.id,
+        receiverId,
+        text,
+        timestamp: new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })
+      });
+      saveDB(db);
+      showToast('Xabar yuborildi!', 'success');
+      renderWorkspace();
+    }
+
+    // =========================================================================
+    // STUDENT WORKSPACE
+    // =========================================================================
+    function renderStudentWorkspace(db) {
+      const myCourses = db.courses.filter(c => c.studentIds.includes(currentUser.id));
+      if (!selectedCourseId || !myCourses.some(c => c.id === selectedCourseId)) {
+        selectedCourseId = myCourses[0]?.id || null;
+      }
+      const course = myCourses.find(c => c.id === selectedCourseId);
+
+      if (!myCourses.length) {
+        document.getElementById('mainContent').innerHTML = `
+          <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center max-w-xl mx-auto">
+            <p class="text-4xl mb-3">🎓</p>
+            <h2 class="text-xl font-black text-slate-900">Siz hali birorta kursga qo‘shilmagansiz</h2>
+            <p class="text-sm text-slate-500 mt-2">O‘qituvchi (Teacher) sizni kursga qo‘shganidan so‘ng kurs ma’lumotlari, boshlanish/tugash sanalari, aktiv dars va mavzular shu yerda chiqib turadi.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const stats = getCourseTimeStats(course);
+      const teacher = db.users.find(u => u.id === course.teacherId);
+      const sentTopics = course.topics.filter(t => t.sentToStudents).sort((a, b) => Number(a.lessonNumber) - Number(b.lessonNumber));
+      const activeNum = Number(course.activeLessonNumber || 1);
+      const activeTopic = course.topics.find(t => Number(t.lessonNumber) === activeNum);
+      const log = course.activityLogs[currentUser.id] || { attendedLessons: [], completedTopics: [], activePoints: 0, checkIns: [], teacherNote: '' };
+      const joinedActive = log.attendedLessons.includes(activeNum);
+      const attendancePct = Math.min(100, Math.round((log.attendedLessons.length / Math.max(1, sentTopics.length || 1)) * 100));
+
+      document.getElementById('mainContent').innerHTML = `
+        <!-- Course Selector if multiple -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex flex-wrap gap-2">
+            ${myCourses.map(c => `
+              <button onclick="selectedCourseId='${c.id}'; renderWorkspace()" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${c.id===course.id ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+                📚 ${escapeHtml(c.title)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Course Timeline Banner (Qachon boshlanadi / Qachon tugaydi) -->
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-800 text-white rounded-3xl p-6 mb-6 shadow-xl">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="max-w-2xl">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="bg-white/15 px-3 py-1 rounded-full text-xs font-bold">${stats.statusLabel}</span>
+                <span class="bg-emerald-500/25 text-emerald-200 px-3 py-1 rounded-full text-xs font-bold">Oylik ${course.monthlyLessons} ta dars</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-black mt-3">${escapeHtml(course.title)}</h2>
+              <p class="text-indigo-200 text-sm mt-1">${escapeHtml(course.description)}</p>
+              <p class="text-xs text-indigo-300 mt-2">👨‍🏫 Ustoz: <b>${teacher ? escapeHtml(teacher.name) : '—'}</b> • ⏰ Dars vaqti: <b>${escapeHtml(course.dailyTime)}</b></p>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 min-w-[220px]">
+              <p class="text-xs text-indigo-200 font-semibold">Sizning faolligingiz</p>
+              <p class="text-3xl font-black text-amber-300 mt-1">${log.activePoints} ball</p>
+              <p class="text-xs text-indigo-100 mt-1">Qatnashilgan darslar: <b>${log.attendedLessons.length} ta</b> (${attendancePct}%)</p>
+              ${log.teacherNote ? `<p class="text-[11px] text-emerald-200 mt-2">Ustoz izohi: "${escapeHtml(log.teacherNote)}"</p>` : ''}
+            </div>
+          </div>
+
+          <!-- Start / End / Duration boxes -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+            <div class="bg-white/10 rounded-2xl p-3">
+              <p class="text-[11px] text-indigo-200">Qachon boshlanadi</p>
+              <p class="font-black text-sm mt-0.5">${formatDateUz(course.startDate)}</p>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-3">
+              <p class="text-[11px] text-indigo-200">Qachon tugaydi</p>
+              <p class="font-black text-sm mt-0.5">${formatDateUz(course.endDate)}</p>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-3">
+              <p class="text-[11px] text-indigo-200">Davomiyligi</p>
+              <p class="font-black text-sm mt-0.5">${course.durationMonths} oy (${stats.totalDays} kun)</p>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-3">
+              <p class="text-[11px] text-indigo-200">Tugashiga qoldi</p>
+              <p class="font-black text-sm text-emerald-300 mt-0.5">${stats.remainingDays} kun (${stats.percent}% o‘tdi)</p>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden mt-3">
+            <div class="h-full bg-emerald-400 rounded-full" style="width:${stats.percent}%"></div>
+          </div>
+        </div>
+
+        <!-- Student Tabs -->
+        <div class="flex flex-wrap gap-2 mb-5">
+          <button onclick="studentTab='active'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${studentTab==='active'?'bg-emerald-600 text-white border-emerald-600':'bg-white text-slate-700 border-slate-200'}">🔥 Aktiv dars & Qatnashish</button>
+          <button onclick="studentTab='topics'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${studentTab==='topics'?'bg-indigo-600 text-white border-indigo-600':'bg-white text-slate-700 border-slate-200'}">📚 Mavzular (${sentTopics.length})</button>
+          <button onclick="studentTab='feedbacks'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${studentTab==='feedbacks'?'bg-amber-600 text-white border-amber-600':'bg-white text-slate-700 border-slate-200'}">⭐ Baholar, Reyting & Feedbacklar</button>
+          <button onclick="studentTab='schedule'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${studentTab==='schedule'?'bg-indigo-600 text-white border-indigo-600':'bg-white text-slate-700 border-slate-200'}">🗓️ Kurs jadvali</button>
+          <button onclick="studentTab='chat'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${studentTab==='chat'?'bg-sky-600 text-white border-sky-600':'bg-white text-slate-700 border-slate-200'}">💬 Ustoz bilan muloqot</button>
+        </div>
+
+        ${studentTab === 'active' ? `
+          <div class="grid lg:grid-cols-12 gap-6">
+            <!-- Active Lesson Interaction -->
+            <div class="lg:col-span-7 bg-white rounded-3xl border-2 border-emerald-400 p-6 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-black">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span> HOZIRGI AKTIV DARS — #${activeNum}
+                </span>
+                <span class="text-xs font-semibold text-slate-500">⏰ ${escapeHtml(course.dailyTime)}</span>
+              </div>
+
+              <h3 class="text-2xl font-black text-slate-900 mt-4">
+                ${activeTopic ? escapeHtml(activeTopic.title) : `${activeNum}-dars: Jonli mashg‘ulot`}
+              </h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                ${activeTopic ? escapeHtml(activeTopic.description) : 'Ushbu darsda faol qatnashib, darsga kirganingizni tasdiqlang va faollik ballarini to‘plang.'}
+              </p>
+
+              ${activeTopic && activeTopic.homework ? `
+                <div class="mt-4 p-3.5 rounded-2xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-900">
+                  <b>📌 Dars vazifasi:</b> ${escapeHtml(activeTopic.homework)}
+                </div>
+              ` : ''}
+
+              <div class="mt-6 p-4 rounded-2xl ${joinedActive ? 'bg-emerald-50 border border-emerald-200' : 'bg-slate-50 border border-slate-200'}">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p class="font-bold text-sm ${joinedActive ? 'text-emerald-800' : 'text-slate-800'}">
+                      ${joinedActive ? '✅ Siz bu aktiv darsda qatnashyapsiz!' : '👋 Aktiv darsda qatnashishni tasdiqlang'}
+                    </p>
+                    <p class="text-xs text-slate-500 mt-0.5">Qatnashish tugmasini bossangiz davomat yoziladi va +15 faollik balli qo‘shiladi.</p>
+                  </div>
+                  <button onclick="studentJoinActiveLesson('${course.id}')" ${joinedActive ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl text-sm font-bold transition ${joinedActive ? 'bg-emerald-200 text-emerald-800 cursor-default' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-200'}">
+                    ${joinedActive ? 'Qatnashildi ✓' : '🚀 Darsda qatnashish (+15 ball)'}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Active Participation Input -->
+              <form onsubmit="studentParticipate(event, '${course.id}')" class="mt-5 space-y-3">
+                <label class="block text-xs font-bold text-slate-700">💬 Darsda aktiv bo‘lish (savol berish, javob yozish yoki natijani yuborish):</label>
+                <div class="flex gap-2">
+                  <input id="stuActivityNote" required placeholder="Masalan: Vazifani bajardim / Savolim bor..." class="flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+                  <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold shrink-0">Faollik yuborish (+10 ball)</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Student Activity History -->
+            <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6">
+              <h3 class="font-black text-slate-900">🏆 Darslardagi faollik tarixi</h3>
+              <p class="text-xs text-slate-500 mt-1">Ustoz sizning faollik harakatlaringizni real vaqtda ko‘rib nazorat qiladi.</p>
+
+              <div class="mt-4 space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                ${log.checkIns.length ? log.checkIns.slice().reverse().map(ch => `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                    <div class="flex justify-between font-bold text-slate-700">
+                      <span>#${ch.lessonNumber}-dars • ${escapeHtml(ch.type)}</span>
+                      <span class="text-slate-400">${escapeHtml(ch.timestamp)}</span>
+                    </div>
+                    <p class="text-slate-600 mt-1">${escapeHtml(ch.note)}</p>
+                  </div>
+                `).join('') : '<p class="text-center py-8 text-xs text-slate-400">Hali aktivlik harakati yuborilmagan. Yuqoridagi forma orqali darsda faol bo‘ling!</p>'}
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        ${studentTab === 'topics' ? `
+          <div class="bg-white rounded-3xl border border-slate-200 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <h3 class="font-black text-slate-900 text-lg">📚 Teacher yuborgan mavzular (${sentTopics.length} ta)</h3>
+                <p class="text-xs text-slate-500">Faqat o‘qituvchi sizga yuborgan mavzular shu yerda ko‘rinadi. Mavzuni o‘qib chiqqach "O‘zlashtirdim" tugmasini bosing.</p>
+              </div>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4">
+              ${sentTopics.length ? sentTopics.map(t => {
+                const done = log.completedTopics.includes(t.id);
+                const isAct = Number(t.lessonNumber) === activeNum;
+                return `
+                  <div class="border rounded-2xl p-4 ${isAct ? 'border-emerald-400 bg-emerald-50/30' : 'border-slate-200'}">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-black ${isAct ? 'bg-emerald-600 text-white' : 'bg-indigo-100 text-indigo-700'}">#${t.lessonNumber}</span>
+                        <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(t.title)}</h4>
+                      </div>
+                      ${isAct ? '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">Aktiv</span>' : ''}
+                    </div>
+                    <p class="text-xs text-slate-600 mt-2">${escapeHtml(t.description)}</p>
+                    ${t.homework ? `<p class="text-[11px] text-indigo-700 mt-2 bg-indigo-50 px-2.5 py-1.5 rounded-lg">📌 Vazifa: ${escapeHtml(t.homework)}</p>` : ''}
+                    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                      <span class="text-slate-400">Yuborilgan: ${t.sentAt || formatDateUz(t.date)}</span>
+                      <button onclick="studentCompleteTopic('${course.id}', '${t.id}')" ${done ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg font-bold ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
+                        ${done ? 'O‘zlashtirildi ✓' : 'O‘zlashtirdim (+5 ball)'}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('') : '<p class="col-span-full text-center py-10 text-sm text-slate-400">Teacher hali sizga mavzu yubormagan.</p>'}
+            </div>
+          </div>
+        ` : ''}
+
+        ${studentTab === 'schedule' ? `
+          <div class="bg-white rounded-3xl border border-slate-200 p-6">
+            <h3 class="font-black text-slate-900 text-lg mb-4">🗓️ Kurs dars jadvali</h3>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${course.schedule.length ? course.schedule.map(s => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">${escapeHtml(s.day)}</span>
+                  <p class="font-black text-slate-900 text-base mt-3">${escapeHtml(s.time)}</p>
+                  <p class="text-xs text-slate-600 mt-1">📍 ${escapeHtml(s.room)}</p>
+                  <p class="text-xs text-slate-500 mt-1">${escapeHtml(s.topicNote)}</p>
+                </div>
+              `).join('') : '<p class="text-slate-400 text-sm">Jadval kiritilmagan.</p>'}
+            </div>
+          </div>
+        ` : ''}
+
+        ${studentTab === 'feedbacks' ? renderStudentFeedbacksAndGrades(db, course) : ''}
+
+        ${studentTab === 'chat' ? (() => {
+          const t = db.users.find(u => u.id === course.teacherId);
+          return renderChatPanel(db, course.id, t ? [{ ...t, groupLabel: '👨‍🏫 Kurs ustozi' }] : [], 'Ustoz bilan muloqot');
+        })() : ''}
+      `;
+    }
+
+    function renderStudentFeedbacksAndGrades(db, course) {
+      const board = getCourseLeaderboard(db, course);
+      const myRank = board.findIndex(x => x.stu.id === currentUser.id) + 1;
+      const myFeedbacks = db.feedbacks.filter(f => f.toUserId === currentUser.id).slice().reverse();
+      const myRecords = db.dailyRecords.filter(r => r.courseId === course.id && r.studentId === currentUser.id).slice().reverse();
+
+      return `
+        <div class="grid lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-5">
+            <div class="bg-white rounded-3xl border border-slate-200 p-5">
+              <h3 class="font-black text-slate-900">🏆 Kurs reytingi (Sizning o‘rningiz: #${myRank || '—'})</h3>
+              <div class="mt-3 space-y-2">
+                ${board.map((row, idx) => `
+                  <div class="flex items-center justify-between p-3 rounded-xl text-xs ${row.stu.id === currentUser.id ? 'bg-indigo-50 border border-indigo-200 font-bold' : 'bg-slate-50'}">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center font-black ${idx===0?'bg-amber-400 text-white':'bg-slate-200 text-slate-700'}">${idx + 1}</span>
+                      <span>${escapeHtml(row.stu.name)}</span>
+                    </div>
+                    <span class="text-indigo-700 font-black">${row.ratingPoints} ball (O‘rt. ${row.avgGrade})</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-5">
+              <h3 class="font-black text-slate-900 mb-3">📊 Kunlik baholar & Davomat</h3>
+              <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+                ${myRecords.length ? myRecords.map(r => `
+                  <div class="p-3 rounded-xl border border-slate-200 text-xs">
+                    <div class="flex justify-between font-bold">
+                      <span>#${r.lessonNumber}-dars (${formatDateUz(r.date)})</span>
+                      <span class="text-indigo-600">Baho: ${r.grade} (${r.score} ball)</span>
+                    </div>
+                    <p class="text-slate-500 mt-1">Davomat: <b>${r.attendance.toUpperCase()}</b> • Vazifa: <b>${r.homeworkStatus}</b></p>
+                    <p class="text-slate-600 mt-1">💬 ${escapeHtml(r.teacherFeedback)}</p>
+                  </div>
+                `).join('') : '<p class="text-xs text-slate-400 text-center py-6">Hali baholar qo‘yilmagan.</p>'}
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5">
+            <h3 class="font-black text-slate-900 mb-4">💬 Sizga berilgan Feedbacklar — Teacher va Admin (${myFeedbacks.length})</h3>
+            <div class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+              ${myFeedbacks.length ? myFeedbacks.map(fb => {
+                const fromU = db.users.find(u => u.id === fb.fromUserId);
+                return `
+                  <div class="border border-slate-200 rounded-2xl p-4">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${fb.fromRole==='admin'?'bg-violet-100 text-violet-700':'bg-sky-100 text-sky-700'}">
+                        ${fb.fromRole === 'admin' ? '🛡️ Admin' : '👨‍🏫 Teacher'}: ${fromU ? escapeHtml(fromU.name) : '—'}
+                      </span>
+                      <span class="text-xs">${'⭐'.repeat(fb.rating || 5)}</span>
+                    </div>
+                    ${fb.homeworkTitle ? `<p class="text-xs font-bold text-indigo-700 mt-2">📌 ${escapeHtml(fb.homeworkTitle)}</p>` : ''}
+                    <p class="text-sm text-slate-700 mt-2">${escapeHtml(fb.message)}</p>
+                    <p class="text-[11px] text-slate-400 mt-2">${escapeHtml(fb.createdAt)}</p>
+                  </div>
+                `;
+              }).join('') : '<p class="text-center py-10 text-sm text-slate-400">Hali feedbacklar yo‘q.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function studentJoinActiveLesson(courseId) {
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      if (!c.activityLogs[currentUser.id]) {
+        c.activityLogs[currentUser.id] = { attendedLessons: [], completedTopics: [], activePoints: 0, checkIns: [], teacherNote: '' };
+      }
+      const log = c.activityLogs[currentUser.id];
+      const activeNum = Number(c.activeLessonNumber || 1);
+      if (!log.attendedLessons.includes(activeNum)) {
+        log.attendedLessons.push(activeNum);
+        log.activePoints += 15;
+        log.checkIns.push({
+          lessonNumber: activeNum,
+          timestamp: new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' }),
+          note: 'Aktiv darsga qo‘shildi',
+          type: 'Qatnashdi'
+        });
+        saveDB(db);
+        showToast(`${activeNum}-aktiv darsga muvaffaqiyatli qo‘shildingiz (+15 ball)!`, 'success');
+      }
+      renderWorkspace();
+    }
+
+    function studentParticipate(e, courseId) {
+      e.preventDefault();
+      const note = document.getElementById('stuActivityNote').value.trim();
+      if (!note) return;
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      if (!c.activityLogs[currentUser.id]) {
+        c.activityLogs[currentUser.id] = { attendedLessons: [], completedTopics: [], activePoints: 0, checkIns: [], teacherNote: '' };
+      }
+      const log = c.activityLogs[currentUser.id];
+      const activeNum = Number(c.activeLessonNumber || 1);
+      if (!log.attendedLessons.includes(activeNum)) {
+        log.attendedLessons.push(activeNum);
+      }
+      log.activePoints += 10;
+      log.checkIns.push({
+        lessonNumber: activeNum,
+        timestamp: new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' }),
+        note,
+        type: 'Faollik'
+      });
+      saveDB(db);
+      showToast('Faolligingiz yuborildi (+10 ball)!', 'success');
+      renderWorkspace();
+    }
+
+    function studentCompleteTopic(courseId, topicId) {
+      const db = getDB();
+      const c = db.courses.find(x => x.id === courseId);
+      if (!c) return;
+      if (!c.activityLogs[currentUser.id]) {
+        c.activityLogs[currentUser.id] = { attendedLessons: [], completedTopics: [], activePoints: 0, checkIns: [], teacherNote: '' };
+      }
+      const log = c.activityLogs[currentUser.id];
+      if (!log.completedTopics.includes(topicId)) {
+        log.completedTopics.push(topicId);
+        log.activePoints += 5;
+        saveDB(db);
+        showToast('Mavzu o‘zlashtirildi (+5 ball)!', 'success');
+      }
+      renderWorkspace();
+    }
+
+    // =========================================================================
+    // PARENT WORKSPACE (OTA-ONA NAZORAT PORTALI)
+    // =========================================================================
+    function renderParentWorkspace(db) {
+      const children = (currentUser.childIds || []).map(id => db.users.find(u => u.id === id)).filter(Boolean);
+      if (!children.length) {
+        document.getElementById('mainContent').innerHTML = `
+          <div class="bg-white rounded-3xl border p-10 text-center max-w-xl mx-auto">
+            <p class="text-4xl mb-3">👨‍👩‍👧</p>
+            <h2 class="text-xl font-black">Farzandingiz hali biriktirilmagan</h2>
+            <p class="text-sm text-slate-500 mt-2">Admin ota-onalar bo‘limidan sizga o‘quvchini biriktirishi kerak.</p>
+          </div>`;
+        return;
+      }
+
+      if (!selectedChildId || !children.some(c => c.id === selectedChildId)) {
+        selectedChildId = children[0].id;
+      }
+      const child = children.find(c => c.id === selectedChildId);
+      const childCourses = db.courses.filter(c => c.studentIds.includes(child.id));
+      if (!selectedCourseId || !childCourses.some(c => c.id === selectedCourseId)) {
+        selectedCourseId = childCourses[0]?.id || null;
+      }
+      const course = childCourses.find(c => c.id === selectedCourseId);
+      const grp = db.parentGroups.find(g => g.id === currentUser.parentGroupId);
+
+      if (!course) {
+        document.getElementById('mainContent').innerHTML = `
+          <div class="bg-white rounded-3xl border p-10 text-center max-w-xl mx-auto">
+            <h2 class="text-xl font-black">${escapeHtml(child.name)} hali kursga yozilmagan</h2>
+            <p class="text-sm text-slate-500 mt-2">Teacher o‘quvchini kursga qo‘shgandan so‘ng barcha jadval, reyting, davomat va vazifalar ko‘rinadi.</p>
+          </div>`;
+        return;
+      }
+
+      const teacher = db.users.find(u => u.id === course.teacherId);
+      const stats = getCourseTimeStats(course);
+      const board = getCourseLeaderboard(db, course);
+      const rankIdx = board.findIndex(x => x.stu.id === child.id);
+      const myRow = board[rankIdx] || { avgGrade: '—', avgScore: 0, ratingPoints: 0, log: { attendedLessons: [], activePoints: 0 } };
+      const records = db.dailyRecords.filter(r => r.courseId === course.id && r.studentId === child.id).slice().reverse();
+      const totalAtt = records.length ? Math.round((records.filter(r => r.attendance !== 'kelmadi').length / records.length) * 100) : 100;
+      const sentHomeworks = course.topics.filter(t => t.sentToStudents && t.homework);
+      const childFeedbacks = db.feedbacks.filter(f => f.toUserId === child.id).slice().reverse();
+      const scheduleKey = `${currentUser.id}_${course.id}`;
+      const scheduleCheckedAt = db.parentScheduleChecks[scheduleKey];
+
+      document.getElementById('mainContent').innerHTML = `
+        <!-- Parent Header Banner -->
+        <div class="bg-gradient-to-br from-amber-600 via-orange-600 to-rose-600 text-white rounded-3xl p-6 mb-6 shadow-xl">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">👨‍👩‍👧 OTA-ONA NAZORAT KABINETI</span>
+                ${grp ? `<span class="bg-black/20 px-3 py-1 rounded-full text-xs font-bold">${escapeHtml(grp.name)}</span>` : ''}
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-black mt-3">Farzandingiz: ${escapeHtml(child.name)}</h2>
+              <p class="text-amber-100 text-sm mt-1">Kurs: <b>${escapeHtml(course.title)}</b> • Ustoz: <b>${teacher ? escapeHtml(teacher.name) : '—'}</b></p>
+              <p class="text-xs text-amber-100 mt-1">📅 ${formatDateUz(course.startDate)} — ${formatDateUz(course.endDate)} (${stats.remainingDays} kun qoldi)</p>
+            </div>
+
+            ${children.length > 1 ? `
+              <div>
+                <label class="block text-xs text-amber-100 mb-1">Farzandni tanlang:</label>
+                <select onchange="selectedChildId=this.value; renderWorkspace()" class="px-3 py-2 rounded-xl text-slate-900 font-bold text-sm">
+                  ${children.map(ch => `<option value="${ch.id}" ${ch.id===child.id?'selected':''}>${escapeHtml(ch.name)}</option>`).join('')}
+                </select>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+            <div class="bg-white/15 rounded-2xl p-3">
+              <p class="text-[11px] text-amber-100">Guruhdagi Reytingi</p>
+              <p class="text-2xl font-black mt-0.5">#${rankIdx >= 0 ? rankIdx + 1 : '—'} / ${board.length}</p>
+            </div>
+            <div class="bg-white/15 rounded-2xl p-3">
+              <p class="text-[11px] text-amber-100">O‘rtacha Bahosi</p>
+              <p class="text-2xl font-black mt-0.5">${myRow.avgGrade} (${myRow.ratingPoints} ball)</p>
+            </div>
+            <div class="bg-white/15 rounded-2xl p-3">
+              <p class="text-[11px] text-amber-100">Davomat (Keldi %)</p>
+              <p class="text-2xl font-black mt-0.5">${totalAtt}%</p>
+            </div>
+            <div class="bg-white/15 rounded-2xl p-3">
+              <p class="text-[11px] text-amber-100">Teacher Feedbacklari</p>
+              <p class="text-2xl font-black mt-0.5">${childFeedbacks.length} ta</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Parent Tabs -->
+        <div class="flex flex-wrap gap-2 mb-5">
+          <button onclick="parentTab='rating'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${parentTab==='rating'?'bg-amber-600 text-white border-amber-600':'bg-white text-slate-700 border-slate-200'}">🏆 Reyting & Baholar</button>
+          <button onclick="parentTab='attendance'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${parentTab==='attendance'?'bg-emerald-600 text-white border-emerald-600':'bg-white text-slate-700 border-slate-200'}">📅 Davomat (${records.length})</button>
+          <button onclick="parentTab='homework'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${parentTab==='homework'?'bg-indigo-600 text-white border-indigo-600':'bg-white text-slate-700 border-slate-200'}">📝 Uyga vazifa & Mashqlar nazorati</button>
+          <button onclick="parentTab='schedule'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${parentTab==='schedule'?'bg-indigo-600 text-white border-indigo-600':'bg-white text-slate-700 border-slate-200'}">🗓️ Dars jadvali</button>
+          <button onclick="parentTab='chat'; renderWorkspace()" class="px-4 py-2.5 rounded-xl text-xs font-bold border ${parentTab==='chat'?'bg-sky-600 text-white border-sky-600':'bg-white text-slate-700 border-slate-200'}">💬 Ustoz bilan muloqot & Feedbacklar</button>
+        </div>
+
+        ${parentTab === 'rating' ? `
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5">
+              <h3 class="font-black text-slate-900 mb-3">🏆 O‘quvchilar Reytingi</h3>
+              <div class="space-y-2">
+                ${board.map((row, idx) => `
+                  <div class="flex items-center justify-between p-3 rounded-xl text-xs ${row.stu.id===child.id?'bg-amber-50 border-2 border-amber-400 font-bold':'bg-slate-50'}">
+                    <div class="flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-lg flex items-center justify-center font-black ${idx===0?'bg-amber-500 text-white':'bg-slate-200 text-slate-700'}">${idx + 1}</span>
+                      <span>${escapeHtml(row.stu.name)} ${row.stu.id===child.id ? '(Farzandingiz)' : ''}</span>
+                    </div>
+                    <span class="text-indigo-700 font-black">${row.ratingPoints} ball • Baho: ${row.avgGrade}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5">
+              <h3 class="font-black text-slate-900 mb-3">📊 Teacher dars kunida qo‘ygan baholari</h3>
+              <div class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+                ${records.length ? records.map(r => `
+                  <div class="border border-slate-200 rounded-2xl p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-bold text-slate-900 text-sm">#${r.lessonNumber}-dars • ${formatDateUz(r.date)}</span>
+                      <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-xs font-black">Baho: ${r.grade} (${r.score} ball)</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-2">💬 <b>Teacher izohi:</b> ${escapeHtml(r.teacherFeedback)}</p>
+                  </div>
+                `).join('') : '<p class="text-center py-8 text-sm text-slate-400">Hali baholar kiritilmagan.</p>'}
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        ${parentTab === 'attendance' ? `
+          <div class="bg-white rounded-3xl border border-slate-200 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="font-black text-slate-900 text-lg">📅 Davomat nazorati — Darsga keldimi yoki yo‘qmi</h3>
+                <p class="text-xs text-slate-500">${escapeHtml(child.name)} ning dars kunlari bo‘yicha davomat holati (${totalAtt}%).</p>
+              </div>
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-black">Qatnashgan darslar: ${myRow.log.attendedLessons.length} ta</span>
+            </div>
+            <div class="space-y-2.5">
+              ${records.length ? records.map(r => {
+                const badge = r.attendance === 'keldi' ? 'bg-emerald-100 text-emerald-700' : r.attendance === 'kechikdi' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700';
+                const label = r.attendance === 'keldi' ? '✅ Darsga keldi' : r.attendance === 'kechikdi' ? '⏰ Kechikib keldi' : '❌ Darsga kelmadi';
+                return `
+                  <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-slate-200">
+                    <div>
+                      <p class="font-bold text-slate-900 text-sm">#${r.lessonNumber}-dars — ${formatDateUz(r.date)}</p>
+                      <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(r.teacherFeedback)}</p>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-full text-xs font-black ${badge}">${label}</span>
+                  </div>
+                `;
+              }).join('') : '<p class="text-center py-8 text-sm text-slate-400">Davomat qaydnomasi hali mavjud emas.</p>'}
+            </div>
+          </div>
+        ` : ''}
+
+        ${parentTab === 'homework' ? `
+          <div class="grid lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-5">
+              <h3 class="font-black text-slate-900 mb-3">📚 Teacher bergan uyga vazifalar (${sentHomeworks.length})</h3>
+              <div class="space-y-3 max-h-[480px] overflow-y-auto pr-1">
+                ${sentHomeworks.length ? sentHomeworks.map(t => `
+                  <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-black text-indigo-700">#${t.lessonNumber}-dars: ${escapeHtml(t.title)}</span>
+                      <span class="text-[11px] text-slate-400">${t.sentAt || formatDateUz(t.date)}</span>
+                    </div>
+                    <p class="text-xs text-slate-700 mt-2">📌 <b>Vazifa:</b> ${escapeHtml(t.homework)}</p>
+                  </div>
+                `).join('') : '<p class="text-sm text-slate-400 py-8 text-center">Hali vazifalar yuborilmagan.</p>'}
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-5">
+              <h3 class="font-black text-slate-900 mb-3">👁️ Teacher feedback bergan vazifa va mashqlarni nazorat qilish</h3>
+              <div class="space-y-3 max-h-[480px] overflow-y-auto pr-1">
+                ${records.length ? records.map(r => {
+                  const hwCls = r.homeworkStatus === 'bajarildi' ? 'bg-emerald-100 text-emerald-700' : r.homeworkStatus === 'qisman' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700';
+                  return `
+                    <div class="p-4 rounded-2xl border border-slate-200">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-bold text-sm text-slate-900">${r.homeworkTitle ? escapeHtml(r.homeworkTitle) : `#${r.lessonNumber}-dars mashqlari`}</span>
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${hwCls}">${r.homeworkStatus.toUpperCase()}</span>
+                      </div>
+                      <p class="text-xs text-slate-600 mt-2 bg-slate-50 p-2.5 rounded-xl">👨‍🏫 <b>Teacher feedback:</b> ${escapeHtml(r.teacherFeedback)}</p>
+                      <div class="mt-3 flex items-center justify-between text-xs">
+                        <span class="text-slate-400">Baho: <b>${r.grade}</b> • ${formatDateUz(r.date)}</span>
+                        <button onclick="parentMarkRecordChecked('${r.id}')" ${r.parentChecked ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl font-bold ${r.parentChecked ? 'bg-emerald-100 text-emerald-700' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
+                          ${r.parentChecked ? 'Nazorat qilindi ✓' : '👁️ Nazorat qildim'}
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('') : '<p class="text-sm text-slate-400 py-8 text-center">Mashqlar bo‘yicha feedbacklar yo‘q.</p>'}
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        ${parentTab === 'schedule' ? `
+          <div class="bg-white rounded-3xl border border-slate-200 p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="font-black text-slate-900 text-lg">🗓️ O‘quvchining dars jadvali</h3>
+                <p class="text-xs text-slate-500">Kurs vaqti: <b>${formatDateUz(course.startDate)} — ${formatDateUz(course.endDate)}</b> • Oylik: <b>${course.monthlyLessons} ta dars</b></p>
+              </div>
+              <button onclick="parentVerifySchedule('${course.id}')" class="px-4 py-2 rounded-xl text-xs font-bold ${scheduleCheckedAt ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-600 hover:bg-indigo-700 text-white'}">
+                ${scheduleCheckedAt ? `✓ Jadval tekshirildi (${escapeHtml(scheduleCheckedAt)})` : '✓ Jadvalni tekshirdim'}
+              </button>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${course.schedule.length ? course.schedule.map(s => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                  <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">${escapeHtml(s.day)}</span>
+                  <p class="font-black text-slate-900 text-base mt-3">${escapeHtml(s.time)}</p>
+                  <p class="text-xs text-slate-600 mt-1">📍 ${escapeHtml(s.room)}</p>
+                  <p class="text-xs text-slate-500 mt-1">${escapeHtml(s.topicNote)}</p>
+                </div>
+              `).join('') : '<p class="text-slate-400 text-sm">Jadval kiritilmagan.</p>'}
+            </div>
+          </div>
+        ` : ''}
+
+        ${parentTab === 'chat' ? `
+          <div class="space-y-6">
+            ${teacher ? renderChatPanel(db, course.id, [{ ...teacher, groupLabel: '👨‍🏫 Farzandingiz ustozi' }], 'Teacher bilan muloqot') : ''}
+            <div class="bg-white rounded-3xl border border-slate-200 p-5">
+              <h3 class="font-black text-slate-900 mb-3">📋 Farzandingizga berilgan barcha Feedbacklar (${childFeedbacks.length})</h3>
+              <div class="grid md:grid-cols-2 gap-3">
+                ${childFeedbacks.map(fb => {
+                  const fromU = db.users.find(u => u.id === fb.fromUserId);
+                  return `
+                    <div class="border border-slate-200 rounded-2xl p-4">
+                      <div class="flex justify-between items-center text-xs">
+                        <span class="font-bold text-indigo-700">${fb.fromRole.toUpperCase()}: ${fromU ? escapeHtml(fromU.name) : '—'}</span>
+                        <span>${'⭐'.repeat(fb.rating || 5)}</span>
+                      </div>
+                      <p class="text-xs text-slate-700 mt-2">${escapeHtml(fb.message)}</p>
+                      <p class="text-[11px] text-slate-400 mt-2">${escapeHtml(fb.createdAt)}</p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function parentMarkRecordChecked(recordId) {
+      const db = getDB();
+      const rec = db.dailyRecords.find(r => r.id === recordId);
+      if (!rec) return;
+      rec.parentChecked = true;
+      saveDB(db);
+      showToast('Vazifa va feedback nazorat qilindi deb belgilandi!', 'success');
+      renderWorkspace();
+    }
+
+    function parentVerifySchedule(courseId) {
+      const db = getDB();
+      db.parentScheduleChecks[`${currentUser.id}_${courseId}`] = new Date().toLocaleString('uz-UZ', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      saveDB(db);
+      showToast('Dars jadvali tekshirildi!', 'success');
+      renderWorkspace();
+    }
+
+    // =========================================================================
+    // INIT ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const db = getDB();
+      const savedUserId = localStorage.getItem('mars_lms_session');
+      if (savedUserId) {
+        const u = db.users.find(x => x.id === savedUserId);
+        if (u && !u.blocked) loginSuccess(u);
+        else localStorage.removeItem('mars_lms_session');
+      }
+    });
+  </script>
+</body>
+</html>
